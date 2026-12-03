@@ -167,6 +167,7 @@ const getInitialValues = (): FormState => {
 
 const getPidPathColumns = (
   aceShiny: ShinyType | null,
+  showHiddenPower: boolean,
   showPidSpeed: boolean,
   showLevels: boolean,
 ): ResultColumn<PidPathResult>[] => {
@@ -206,7 +207,14 @@ const getPidPathColumns = (
         );
       },
     },
-    ...getTargetResultColumns("emerald", true, aceShiny, showPidSpeed, false),
+    ...getTargetResultColumns(
+      "emerald",
+      true,
+      aceShiny,
+      showHiddenPower,
+      showPidSpeed,
+      false,
+    ),
     {
       title: "Levels",
       show: showLevels,
@@ -248,6 +256,7 @@ export const Wild3TargetSetupSearcher = ({
   );
 
   const [showPidSpeed, setShowPidSpeed] = React.useState(false);
+  const [showHiddenPower, setShowHiddenPower] = React.useState(false);
   const [showLevels, setShowLevels] = React.useState(false);
 
   const onSubmit: ToolFormSubmit<FormState> = async (values) => {
@@ -255,6 +264,7 @@ export const Wild3TargetSetupSearcher = ({
 
     setRngManipulatedLeadPid(values.rngManipulatedLeadPid);
     setShowPidSpeed(values.filter_pid_speed.active);
+    setShowHiddenPower(values.filter_hidden_power.active);
     setShowLevels(
       values.filter_min_lvl != null || values.filter_max_lvl != null,
     );
@@ -282,6 +292,7 @@ export const Wild3TargetSetupSearcher = ({
 
   const pidPathColumns = getPidPathColumns(
     tidForAceSid?.shiny ?? null,
+    showHiddenPower,
     showPidSpeed,
     showLevels,
   );

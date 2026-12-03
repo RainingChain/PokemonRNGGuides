@@ -91,15 +91,13 @@ export const Wild3TargetSetupAndLeadInput = ({
       return setTargetSetupResult(null);
     }
 
-    calculateTargetSetupResult(
+    calculateTargetSetupResult({
       targetSetup,
       leadCycleSpeed,
       audioInfluences,
       feebasCycles,
-      true,
-      false,
       useMgbaCycleTiming,
-    ).then(({ content }) => {
+    }).then(({ content }) => {
       setTargetSetupResult(content);
     });
   }, [

@@ -42,12 +42,12 @@ const getProbabilityInfo = async (
     return null;
   }
 
-  const speeds =
+  const lead_cycle_speeds =
     useCommonRange && lead_cycle_speed !== 0
       ? COMMON_LEAD_CYCLE_SPEEDS
       : [lead_cycle_speed];
   const probabilities = await Promise.all(
-    speeds.map(async (speed) => {
+    lead_cycle_speeds.map(async (speed) => {
       const info = await rngTools.calculate_cycle_data_for_specific_lead_spd(
         cycleRange,
         speed,
@@ -64,21 +64,16 @@ const getProbabilityInfo = async (
   return (
     <Flex mt={10} vertical>
       <div>
-        {showZeroLikelihoodWarning && likelihood === "0%" ? (
-          <>
-            <Typography.Text type="warning">
-              <Icon
-                name="WarningOutline"
-                aria-label="Warning: zero likelihood"
-                marginRight={4}
-              />
-            </Typography.Text>
-            <Typography.Text strong>{likelihood}</Typography.Text>
-          </>
-        ) : (
-          likelihood
-        )}{" "}
-        likelihood to hit method {res.method}.
+        {showZeroLikelihoodWarning && likelihood === "0%" && (
+          <Typography.Text type="warning">
+            <Icon
+              name="WarningOutline"
+              aria-label="Warning: zero likelihood"
+              marginRight={4}
+            />
+          </Typography.Text>
+        )}
+        {likelihood} likelihood to hit method {res.method}.
       </div>
     </Flex>
   );
@@ -115,16 +110,25 @@ export const getAbilityDisplayStrFromAbType = async (
   return "";
 };
 
-export const calculateTargetSetupResult = async (
-  targetSetup: TargetSetup,
-  lead_cycle_speed: number | null,
-  audioInfluences: Wild3AudioInfluences,
-  feebasCycles: number | null,
+export const calculateTargetSetupResult = async ({
+  targetSetup,
+  leadCycleSpeed,
+  audioInfluences,
+  feebasCycles,
   showProbabilityInfo = true,
   useCommonRange = false,
   useMgbaCycleTiming = false,
   showZeroLikelihoodWarning = false,
-) => {
+}: {
+  targetSetup: TargetSetup;
+  leadCycleSpeed: number | null;
+  audioInfluences: Wild3AudioInfluences;
+  feebasCycles: number | null;
+  showProbabilityInfo?: boolean;
+  useCommonRange?: boolean;
+  useMgbaCycleTiming?: boolean;
+  showZeroLikelihoodWarning?: boolean;
+}) => {
   const map_data = emeraldWildGameData.maps_data.find(
     (map) => map.map_id === targetSetup.map,
   );
@@ -169,7 +173,7 @@ export const calculateTargetSetupResult = async (
     feebas_state: targetSetup.feebasState,
     feebas_vblank_count: targetSetup.feebasVblankCount,
     cycle_opts:
-      lead_cycle_speed == null
+      leadCycleSpeed == null
         ? {
             Searching: {
               ...initial_cycle_opts,
@@ -180,7 +184,7 @@ export const calculateTargetSetupResult = async (
         : {
             LikelihoodForLead: {
               ...initial_cycle_opts,
-              lead_cycle_spd: lead_cycle_speed,
+              lead_cycle_spd: leadCycleSpeed,
             },
           },
     safari_pokeblock:
@@ -251,7 +255,7 @@ export const calculateTargetSetupResult = async (
   const probabilityInfo = showProbabilityInfo
     ? await getProbabilityInfo(
         res,
-        lead_cycle_speed ??
+        leadCycleSpeed ??
           (targetSetup.lead === "Egg" ? 0 : AVERAGE_LEAD_CYCLE_SPEED),
         initial_cycle_distr,
         useCommonRange,

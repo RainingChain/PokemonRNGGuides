@@ -70,8 +70,9 @@ export const getTargetResultColumns = (
   game: Static3Game,
   isApproxAdv: boolean,
   aceShiny: ShinyType | null,
+  showHiddenPower: boolean,
   showPidSpeed = true,
-  includeMethod = true,
+  showMethod = true,
 ): ResultColumn<PidPathResult>[] => {
   return [
     {
@@ -134,6 +135,7 @@ export const getTargetResultColumns = (
     {
       title: "Hidden Power",
       type: "group",
+      show: showHiddenPower,
       columns: [
         {
           title: "Type",
@@ -163,10 +165,6 @@ export const getTargetResultColumns = (
       dataIndex: "pidCycleCount",
       render: (pidCycleCount) => `${pidCycleCount} cycles`,
     },
-    ...(includeMethod
-      ? ([
-          { title: "Method", dataIndex: "method" },
-        ] satisfies ResultColumn<PidPathResult>[])
-      : []),
+    { title: "Method", dataIndex: "method", show: showMethod },
   ];
 };

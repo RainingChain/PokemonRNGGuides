@@ -141,18 +141,18 @@ export const Wild3Calib = ({
       return setTargetSetupResult(null);
     }
 
-    calculateTargetSetupResult(
+    calculateTargetSetupResult({
       targetSetup,
-      targetSetup.cycleOptions.useAdvancedCycleOptions
+      leadCycleSpeed: targetSetup.cycleOptions.useAdvancedCycleOptions
         ? finalLeadCycleSpeed
         : null,
-      finalAudioInfluences,
-      finalFeebasCycles,
-      !simplified,
-      !targetSetup.cycleOptions.useAdvancedCycleOptions,
-      targetSetup.cycleOptions.useMgbaCycleTiming,
-      true,
-    ).then(({ content, hasEncounter }) => {
+      audioInfluences: finalAudioInfluences,
+      feebasCycles: finalFeebasCycles,
+      showProbabilityInfo: !simplified,
+      useCommonRange: !targetSetup.cycleOptions.useAdvancedCycleOptions,
+      useMgbaCycleTiming: targetSetup.cycleOptions.useMgbaCycleTiming,
+      showZeroLikelihoodWarning: true,
+    }).then(({ content, hasEncounter }) => {
       setTargetSetupResult(content);
       setTargetSetupHasEncounter(hasEncounter);
     });

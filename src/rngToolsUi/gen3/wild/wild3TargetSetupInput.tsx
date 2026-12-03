@@ -429,17 +429,17 @@ export const Wild3TargetSetupInput = ({
       values.feebasState === "OnFeebasTile"
         ? (values.feebasCycles[0] ?? null)
         : null;
-    const { content } = await calculateTargetSetupResult(
+    const { content } = await calculateTargetSetupResult({
       targetSetup,
-      targetSetup.cycleOptions.useAdvancedCycleOptions
+      leadCycleSpeed: targetSetup.cycleOptions.useAdvancedCycleOptions
         ? targetSetup.cycleOptions.leadCycleSpeed
         : null,
-      targetSetup.cycleOptions.audioInfluences,
+      audioInfluences: targetSetup.cycleOptions.audioInfluences,
       feebasCycles,
-      false,
-      !targetSetup.cycleOptions.useAdvancedCycleOptions,
-      targetSetup.cycleOptions.useMgbaCycleTiming,
-    );
+      showProbabilityInfo: false,
+      useCommonRange: !targetSetup.cycleOptions.useAdvancedCycleOptions,
+      useMgbaCycleTiming: targetSetup.cycleOptions.useMgbaCycleTiming,
+    });
     setTargetSetup(content == null ? null : targetSetup, feebasCycles);
   };
 
