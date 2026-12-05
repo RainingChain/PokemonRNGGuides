@@ -53,7 +53,6 @@ export const CaughtMonFields = ({
     <>
       <FormSection title="Caught Pokémon">
         {children}
-        <NatureField<FormState> name="nature" />
         {(setShowAdvancedFields == null || genderOptions.length > 1) && (
           <FormRadioField<FormState>
             name="gender"
@@ -69,6 +68,7 @@ export const CaughtMonFields = ({
           displayHiddenAbility={false}
           mergeFirstSecondIfSameAbility
         />
+        <NatureField<FormState> name="nature" />
         {setShowAdvancedFields != null && (
           <SwitchField
             label="Display advanced distinguishing fields"

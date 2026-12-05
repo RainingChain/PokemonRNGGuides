@@ -290,7 +290,7 @@ export const EmeraldPaintingReseeding = ({
               action: targetAction,
             }}
             setBattleVideoAdv={setBattleVideoAdv}
-            showSkip={false}
+            showSkipButton={false}
           />
         </>
       );
@@ -371,7 +371,7 @@ export const EmeraldPaintingReseeding = ({
             action: targetAction,
           }}
           setBattleVideoAdv={setBattleVideoAdv}
-          showSkip={false}
+          showSkipButton={false}
         />
       </>
     );
