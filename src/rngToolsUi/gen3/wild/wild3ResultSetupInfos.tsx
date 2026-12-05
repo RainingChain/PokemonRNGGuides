@@ -36,6 +36,12 @@ import {
 import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
 import { defaultWild3CycleOptions } from "./wild3CycleOptions";
 
+const formatLikelihoodMethod = ({
+  method,
+  feebas_vblank_count,
+}: ResultSetupInfo): string =>
+  feebas_vblank_count == null ? method : `${method}-F${feebas_vblank_count}`;
+
 const getResultSetupInfoColumns = ({
   rngManipulatedLeadPid,
   showLevels,
@@ -142,19 +148,6 @@ const getResultSetupInfoColumns = ({
     {
       title: (
         <span>
-          Feebas tile check
-          <br />
-          VBlanks
-        </span>
-      ),
-      key: "feebasVblankCount",
-      dataIndex: "feebas_vblank_count",
-      render: (count) => count ?? "N/A",
-      show: isFishingInFeebasMap,
-    },
-    {
-      title: (
-        <span>
           Requires
           <br />
           White Flute?
@@ -230,7 +223,7 @@ const getResultSetupInfoColumns = ({
         const text = formatWild3Likelihood(data);
         const isVeryReliableSetup =
           text === "100%" && values.lead === "Egg" && values.method === "Wild1";
-        const title = `Method ${values.method}${isVeryReliableSetup ? " (Very reliable setup)" : ""}`;
+        const title = `Method ${formatLikelihoodMethod(values)}${isVeryReliableSetup ? " (Very reliable setup)" : ""}`;
 
         return tooltipHelper({
           content: (
@@ -286,14 +279,17 @@ const getResultSetupInfoColumns = ({
       {
         title: "Ideal Likelihood",
         dataIndex: "cycle_data_by_lead",
-        render: (cycle_data_by_lead) => {
+        render: (cycle_data_by_lead, values) => {
           if (cycle_data_by_lead == null) {
             return "";
           }
 
-          return formatProbability(
-            cycle_data_by_lead.ideal_lead.method_probability,
-          );
+          return tooltipHelper({
+            content: formatProbability(
+              cycle_data_by_lead.ideal_lead.method_probability,
+            ),
+            tooltip: `Method ${formatLikelihoodMethod(values)}`,
+          });
         },
       },
     );
