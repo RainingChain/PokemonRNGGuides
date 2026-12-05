@@ -51,8 +51,10 @@ import {
   getWild3AudioInfluenceOptions,
   normalizeWild3AudioInfluences,
 } from "./wild3AudioInfluences";
-import type { Wild3CalibratorPrefill } from "./wild3CalibratorLink";
-import { Wild3CalibratorLink } from "./wild3CalibratorLink.component";
+import {
+  createWild3CalibratorHref,
+  type Wild3CalibratorPrefill,
+} from "./wild3CalibratorLink";
 import { isEqual } from "lodash-es";
 import {
   defaultWild3CycleOptions,
@@ -60,6 +62,7 @@ import {
 } from "./wild3CycleOptions";
 import { Wild3LeadCycleSpeedInput } from "./wild3LeadCycleSpeedInput";
 import { leadCycleSpeedTooltip } from "./wild3Labels";
+import { Button } from "~/components";
 
 const emeraldWildGameData = getWild3EmeraldGameData();
 
@@ -273,7 +276,11 @@ const Fields = ({
     return <FormSection>{mapField}</FormSection>;
   }
 
-  const cycleOptionsFields = <LeadCycleSpeedFields />;
+  const cycleOptionsFields = (
+    <CycleCalibrationFields
+      showCalibratorLink={!alwaysShowAdvancedCycleOptions}
+    />
+  );
 
   return (
     <FormSection>
@@ -368,7 +375,11 @@ export const useWild3TargetSetup = (): TargetSetup | null => {
     : null;
 };
 
-const LeadCycleSpeedFields = () => {
+const CycleCalibrationFields = ({
+  showCalibratorLink,
+}: {
+  showCalibratorLink: boolean;
+}) => {
   const { setFieldValue } = useFormContext<FormState>();
   const targetSetup = useWild3TargetSetup();
 
@@ -425,7 +436,8 @@ const LeadCycleSpeedFields = () => {
           />
         </FormSection>
       )}
-      <Wild3CalibratorLink targetSetup={targetSetup} />
+
+      {showCalibratorLink && <Wild3CalibSetupLink />}
     </>
   );
 };
@@ -471,6 +483,21 @@ export const Wild3TargetSetupInputFields = ({
       equivalentInitialAdvs={equivalentInitialAdvs}
       alwaysShowAdvancedCycleOptions={alwaysShowAdvancedCycleOptions}
     />
+  );
+};
+
+const Wild3CalibSetupLink = () => {
+  const targetSetup = useWild3TargetSetup();
+
+  return targetSetup == null ? null : (
+    <Button
+      trackerId="wild3_open_likelihood_calibrator"
+      href={createWild3CalibratorHref(targetSetup)}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Open Likelihood Calibrator
+    </Button>
   );
 };
 

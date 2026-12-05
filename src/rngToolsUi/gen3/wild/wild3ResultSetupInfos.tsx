@@ -34,7 +34,6 @@ import {
   formatWild3Likelihood,
 } from "./wild3AudioInfluences";
 import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
-import { createWild3CalibratorHref } from "./wild3CalibratorLink";
 import { defaultWild3CycleOptions } from "./wild3CycleOptions";
 
 const getResultSetupInfoColumns = ({
@@ -359,9 +358,6 @@ export const Wild3ResultSetupInfos = ({
   showLevels,
   tidForAceSid,
 }: Props) => {
-  const [selectedSetupInfo, setSelectedSetupInfo] =
-    React.useState<ResultSetupInfo | null>(null);
-
   const showMassOutbreak = selectedPidPathResult.resultSetupInfos.some(
     (setup) => setup.mass_outbreak_state !== "Inactive",
   );
@@ -393,7 +389,6 @@ export const Wild3ResultSetupInfos = ({
   });
 
   const onClickResultRow = (setupInfo: ResultSetupInfo | null) => {
-    setSelectedSetupInfo(setupInfo);
     const newTargetSetup =
       setupInfo == null
         ? null
@@ -406,30 +401,11 @@ export const Wild3ResultSetupInfos = ({
   };
 
   return (
-    <>
-      <ResultTable<ResultSetupInfo>
-        columns={resultSetupInfoColumns}
-        rowKey="uid"
-        dataSource={selectedPidPathResult.resultSetupInfos}
-        onClickResultRow={onClickResultRow}
-      />
-      {selectedSetupInfo != null &&
-        selectedSetupInfo.lead !== "Egg" &&
-        formatProbability(selectedSetupInfo.primaryLikelihood) !== "100%" && (
-          <a
-            href={createWild3CalibratorHref(
-              setupInfoToTargetSetup(
-                selectedSetupInfo,
-                tidForAceSid,
-                rngManipulatedLeadPid,
-              ),
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Wild Method Likelihood Calibrator
-          </a>
-        )}
-    </>
+    <ResultTable<ResultSetupInfo>
+      columns={resultSetupInfoColumns}
+      rowKey="uid"
+      dataSource={selectedPidPathResult.resultSetupInfos}
+      onClickResultRow={onClickResultRow}
+    />
   );
 };
