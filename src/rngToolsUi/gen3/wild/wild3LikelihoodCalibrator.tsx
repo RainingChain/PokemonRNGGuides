@@ -20,6 +20,7 @@ import {
   wild3TargetSetupSchema,
 } from "./wild3TargetSetupInput";
 import { parseWild3CalibratorPrefill } from "./wild3CalibratorLink";
+import { Wild3CycleAtMoments } from "./wild3CycleAtMoments";
 import { getWild3InitialCycleDistributionForSetup } from "./wild3AudioInfluences";
 import {
   setupToDistributions,
@@ -159,8 +160,23 @@ const MethodDistributionTable = ({
 const TargetSetupPreview = () => {
   const targetSetup = useWild3TargetSetup();
 
-  return targetSetup == null ? null : (
-    <MethodDistributionTable targetSetup={targetSetup} />
+  if (targetSetup == null) {
+    return null;
+  }
+
+  const { feebasCycle, cycleOptions } = targetSetup;
+
+  return (
+    <>
+      <MethodDistributionTable targetSetup={targetSetup} />
+      <Wild3CycleAtMoments
+        targetSetup={targetSetup}
+        leadCycleSpeed={cycleOptions.leadCycleSpeed}
+        feebasCycles={feebasCycle}
+        audioInfluences={cycleOptions.audioInfluences}
+        useMgbaCycleTiming={cycleOptions.useMgbaCycleTiming}
+      />
+    </>
   );
 };
 

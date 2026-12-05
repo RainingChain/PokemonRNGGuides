@@ -83,7 +83,6 @@ export const wild3TargetSetupSchema = z
       .number()
       .min(0)
       .max(gen3Leads.length - 1),
-    usingRngManipulatedLead: z.boolean(),
     usingPaintingReseeding: z.boolean(),
     targetFrameBeforePainting: z.number().min(1).max(0xffff),
     targetMethod: z.enum(supportedGen3Methods),
@@ -135,7 +134,6 @@ const getInitialValues = (): FormState => {
     roamerState: "Inactive",
     massOutbreakState: "Inactive",
     leadIdx: 0,
-    usingRngManipulatedLead: false,
     usingPaintingReseeding: false,
     targetFrameBeforePainting: 1,
     targetAdvance: 1000,

@@ -194,10 +194,6 @@ const tools = {
     () => import("~/rngToolsUi/gen3/wild/wild3Calib"),
     (mod) => mod.Wild3Calib,
   ),
-  Wild3LeadCycleSpeedSelector: lazyLoad(
-    () => import("~/rngToolsUi/gen3/wild/wild3LeadCycleSpeedSelector"),
-    (mod) => mod.Wild3LeadCycleSpeedSelector,
-  ),
   Wild3LikelihoodCalibrator: lazyLoad(
     () => import("~/rngToolsUi/gen3/wild/wild3LikelihoodCalibrator"),
     (mod) => mod.Wild3LikelihoodCalibrator,

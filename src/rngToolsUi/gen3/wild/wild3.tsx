@@ -80,10 +80,6 @@ Utilities:
   - Wild3TargetSetupInput
       display: fields to manually indicate setup
       output = TargetSetup
-  - Wild3LeadCycleSpeedSelector
-      input = target setup
-      display likelihood by lead cycle speed
-      output = lead cycle speed
   - EmeraldPaintingReseeding
       input = target advance
       output = battle video
@@ -102,7 +98,7 @@ All-in-one Wild webtool:
   Step-2: EmeraldPaintingReseeding
 
   Step-3: Wild3Calib
-    display: Wild3CalibCaughtMon + Wild3LeadCycleSpeedSelector
+    display: Wild3CalibCaughtMon
              if target setup was skipped, displays Wild3TargetSetupInput
 
 */
