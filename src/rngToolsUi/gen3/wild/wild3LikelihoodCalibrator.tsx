@@ -5,15 +5,19 @@ import {
   Typography,
   type ResultColumn,
 } from "~/components";
+import { ToolForm } from "~/components/form";
 import React from "react";
 import { Tooltip } from "antd";
 import { ivColumns } from "~/rngToolsUi/shared/ivColumns";
 import { formatLargeInteger } from "~/utils/formatLargeInteger";
 import { formatProbability } from "~/utils/formatProbability";
 import {
+  type FormState,
   type TargetSetup,
+  getInitialValuesWithPrefill,
   useWild3TargetSetup,
-  Wild3TargetSetupInput,
+  Wild3TargetSetupInputFields,
+  wild3TargetSetupSchema,
 } from "./wild3TargetSetupInput";
 import { parseWild3CalibratorPrefill } from "./wild3CalibratorLink";
 import { getWild3InitialCycleDistributionForSetup } from "./wild3AudioInfluences";
@@ -168,8 +172,12 @@ export const Wild3LikelihoodCalibrator = () => {
   );
 
   return (
-    <Wild3TargetSetupInput prefill={prefill} alwaysShowAdvancedCycleOptions>
+    <ToolForm<FormState, never>
+      validationSchema={wild3TargetSetupSchema}
+      initialValues={getInitialValuesWithPrefill(prefill)}
+    >
+      <Wild3TargetSetupInputFields alwaysShowAdvancedCycleOptions />
       <TargetSetupPreview />
-    </Wild3TargetSetupInput>
+    </ToolForm>
   );
 };

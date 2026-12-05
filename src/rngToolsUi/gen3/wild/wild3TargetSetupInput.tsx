@@ -67,7 +67,7 @@ const emeraldWildGameData = getWild3EmeraldGameData();
 // Wild3 is currently bugged.
 const supportedGen3Methods = ["Wild1", "Wild2", "Wild4"] as Gen3Method[];
 
-const Validator = z
+export const wild3TargetSetupSchema = z
   .object({
     map: z.string(),
     feebasState: z.enum(wild3FeebasStates),
@@ -104,13 +104,6 @@ const Validator = z
     },
   );
 
-type Props = {
-  setTargetSetup?: (targetSetup: TargetSetup | null) => void;
-  prefill?: Wild3CalibratorPrefill | null;
-  alwaysShowAdvancedCycleOptions?: boolean;
-  children?: React.ReactNode;
-};
-
 export type TargetSetup = {
   map: string;
   action: Wild3Action;
@@ -128,7 +121,7 @@ export type TargetSetup = {
   cycleOptions: Wild3CycleOptions;
 };
 
-export type FormState = z.infer<typeof Validator>;
+export type FormState = z.infer<typeof wild3TargetSetupSchema>;
 
 const getInitialValues = (): FormState => {
   return {
@@ -156,17 +149,13 @@ const getInitialValues = (): FormState => {
   };
 };
 
-const getInitialValuesWithPrefill = (
-  prefill: Wild3CalibratorPrefill | null | undefined,
-  alwaysShowAdvancedCycleOptions: boolean,
+export const getInitialValuesWithPrefill = (
+  prefill: Wild3CalibratorPrefill | null,
 ): FormState => {
-  const defaults = getInitialValues();
+  const defaults = { ...getInitialValues(), useAdvancedCycleOptions: true };
 
   if (prefill == null) {
-    return {
-      ...defaults,
-      useAdvancedCycleOptions: alwaysShowAdvancedCycleOptions,
-    };
+    return defaults;
   }
 
   return {
@@ -188,7 +177,6 @@ const getInitialValuesWithPrefill = (
     useAutomaticFeebasVblankCount:
       prefill.feebasState !== "OnFeebasTile" ||
       prefill.feebasVblankCount == null,
-    useAdvancedCycleOptions: true,
     weather: prefill.audioInfluences.weather,
     playingSong: prefill.audioInfluences.playing_song,
   };
@@ -373,7 +361,7 @@ const Fields = ({
 
 export const useWild3TargetSetup = (): TargetSetup | null => {
   const values = useWatch_UNSAFE<FormState>();
-  const parsedValues = Validator.safeParse(values);
+  const parsedValues = wild3TargetSetupSchema.safeParse(values);
 
   return parsedValues.success
     ? convertFormStateValuesToTargetSetup(parsedValues.data)
@@ -486,12 +474,11 @@ export const Wild3TargetSetupInputFields = ({
   );
 };
 
-export const Wild3TargetSetupInput = ({
+export const Wild3CalibSetupInput = ({
   setTargetSetup,
-  prefill,
-  alwaysShowAdvancedCycleOptions = false,
-  children,
-}: Props) => {
+}: {
+  setTargetSetup: (targetSetup: TargetSetup | null) => void;
+}) => {
   const onSubmit: ToolFormSubmit<FormState> = async (values) => {
     const targetSetup = convertFormStateValuesToTargetSetup(values);
     const { content } = await calculateTargetSetupResult({
@@ -505,36 +492,18 @@ export const Wild3TargetSetupInput = ({
       useCommonRange: !targetSetup.cycleOptions.useAdvancedCycleOptions,
       useMgbaCycleTiming: targetSetup.cycleOptions.useMgbaCycleTiming,
     });
-    setTargetSetup?.(content == null ? null : targetSetup);
+    setTargetSetup(content == null ? null : targetSetup);
   };
-
-  const initialValues = getInitialValuesWithPrefill(
-    prefill,
-    alwaysShowAdvancedCycleOptions,
-  );
-
-  const fields = (
-    <>
-      <Wild3TargetSetupInputFields
-        alwaysShowAdvancedCycleOptions={alwaysShowAdvancedCycleOptions}
-      />
-      {children}
-    </>
-  );
-  const formProps = { validationSchema: Validator, initialValues };
-
-  if (setTargetSetup == null) {
-    return <ToolForm<FormState, never> {...formProps}>{fields}</ToolForm>;
-  }
 
   return (
     <ToolForm<FormState, never>
-      {...formProps}
+      validationSchema={wild3TargetSetupSchema}
+      initialValues={getInitialValues()}
       onSubmit={onSubmit}
       submitTrackerId="wild3_calib_target"
       submitButtonLabel="Calculate Target"
     >
-      {fields}
+      <Wild3TargetSetupInputFields />
     </ToolForm>
   );
 };

@@ -31,7 +31,7 @@ import Instructions_calib_skip_setup from "./instructions_calib_skip_setup.mdx";
 import { Wild3Action } from "../../../../rng_tools/pkg/rng_tools";
 import { Wild3PokeblockDescription } from "~/components/form/pokemon/pokeblockField";
 import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
-import { Wild3TargetSetupInput } from "./wild3TargetSetupInput";
+import { Wild3CalibSetupInput } from "./wild3TargetSetupInput";
 import { Gen3CalibFields, CalibOffset } from "../pokemonRng/calib";
 import { getGen3CalibPreviousStepRows } from "../pokemonRng/labels";
 import {
@@ -170,7 +170,7 @@ export const Wild3Calib = ({
   const targetSetupInputForm = () => (
     <>
       {displayInstructions && <Instructions_calib_skip_setup />}
-      <Wild3TargetSetupInput setTargetSetup={handleTargetSetupChange} />
+      <Wild3CalibSetupInput setTargetSetup={handleTargetSetupChange} />
     </>
   );
 
