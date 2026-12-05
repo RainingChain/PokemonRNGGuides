@@ -35,6 +35,7 @@ const calibratorPrefillSchema = z
     safariPokeblock: pokeblockSchema,
     feebasCycles: z.number().int().min(0).max(0xffffffff).nullable(),
     audioInfluences: wild3AudioInfluencesSchema,
+    leadCycleSpeed: z.number().int().min(0).max(900).optional(),
   })
   .refine(
     ({ feebasState, feebasCycles }) =>
@@ -44,14 +45,21 @@ const calibratorPrefillSchema = z
 export type Wild3CalibratorPrefill = z.infer<typeof calibratorPrefillSchema>;
 
 export const createWild3CalibratorHref = (targetSetup: TargetSetup): string => {
-  const prefill = calibratorPrefillSchema.parse({
+  const href = "/emerald-wild-method-likelihood-calculator/";
+  const prefill = calibratorPrefillSchema.safeParse({
     ...targetSetup,
     feebasCycles: targetSetup.feebasCycle,
     audioInfluences: targetSetup.cycleOptions.audioInfluences,
+    leadCycleSpeed: targetSetup.cycleOptions.leadCycleSpeed,
   });
-  const params = new URLSearchParams({ setup: JSON.stringify(prefill) });
 
-  return `/emerald-wild-method-likelihood-calculator/?${params}`;
+  if (!prefill.success) {
+    return href;
+  }
+
+  const params = new URLSearchParams({ setup: JSON.stringify(prefill.data) });
+
+  return `${href}?${params}`;
 };
 
 export const parseWild3CalibratorPrefill = (

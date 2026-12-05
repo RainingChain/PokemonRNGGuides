@@ -241,7 +241,7 @@ export const Wild3Calib = ({
   };
 
   const canDoCalib =
-    battleVideoInfo != null || targetSetup?.targetPaintingAdvs.before === 0;
+    initialAdv > 0 || targetSetup?.targetPaintingAdvs.before === 0;
 
   const infoFromPrevSteps = () => {
     if (targetSetupProp == null) {

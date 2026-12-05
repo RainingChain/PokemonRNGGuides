@@ -194,6 +194,8 @@ export const getInitialValuesWithPrefill = (
     ...defaultWild3CycleOptions,
     useAdvancedCycleOptions: true,
     audioInfluences: prefill.audioInfluences,
+    leadCycleSpeed:
+      prefill.leadCycleSpeed ?? defaultWild3CycleOptions.leadCycleSpeed,
   });
 };
 

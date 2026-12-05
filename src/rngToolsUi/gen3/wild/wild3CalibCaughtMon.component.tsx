@@ -39,8 +39,8 @@ export const Fields = ({
   setShowAdvancedFields,
 }: {
   targetSetup: TargetSetup;
-  showAdvancedFields: boolean;
-  setShowAdvancedFields: (show: boolean) => void;
+  showAdvancedFields?: boolean;
+  setShowAdvancedFields?: (show: boolean) => void;
   onRareCandyChange: (
     species: Species,
     lvl: number,
