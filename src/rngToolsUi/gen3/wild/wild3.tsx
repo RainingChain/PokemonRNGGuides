@@ -84,8 +84,6 @@ Utilities:
       input = target setup
       display likelihood by lead cycle speed
       output = lead cycle speed
-  - Wild3TargetSetupAndLeadInput
-      Wild3TargetSetupInput + Wild3LeadCycleSpeedSelector
   - EmeraldPaintingReseeding
       input = target advance
       output = battle video
@@ -100,7 +98,6 @@ All-in-one Wild webtool:
   Step-1: Wild3TargetSetupSearcher
       display: fields to search for target pokemon
       output = TargetSetup + LeadCycleSpeed
-      equivalent to Wild3TargetSetupAndLeadInput
 
   Step-2: EmeraldPaintingReseeding
 

@@ -11,6 +11,7 @@ import {
   FormSelectField,
   FormSwitchField,
   PokeblockField,
+  SelectField,
   SwitchGroup,
   ToolForm,
   type ToolFormSubmit,
@@ -44,16 +45,21 @@ import {
   getMostProbableFeebasVblankCount,
 } from "./wild3FeebasVblankCountSelector";
 import {
+  formatPlayingSong,
+  formatWild3Weather,
   getDefaultWild3AudioInfluences,
+  getWild3AudioInfluenceOptions,
   normalizeWild3AudioInfluences,
 } from "./wild3AudioInfluences";
 import type { Wild3CalibratorPrefill } from "./wild3CalibratorLink";
+import { Wild3CalibratorLink } from "./wild3CalibratorLink.component";
 import { isEqual } from "lodash-es";
 import {
   defaultWild3CycleOptions,
   type Wild3CycleOptions,
 } from "./wild3CycleOptions";
-import { Wild3LeadCycleSpeedSelector } from "./wild3LeadCycleSpeedSelector";
+import { Wild3LeadCycleSpeedInput } from "./wild3LeadCycleSpeedInput";
+import { leadCycleSpeedTooltip } from "./wild3Labels";
 
 const emeraldWildGameData = getWild3EmeraldGameData();
 
@@ -99,10 +105,10 @@ const Validator = z
   );
 
 type Props = {
-  setTargetSetup: (targetSetup: TargetSetup | null) => void;
+  setTargetSetup?: (targetSetup: TargetSetup | null) => void;
   prefill?: Wild3CalibratorPrefill | null;
   alwaysShowAdvancedCycleOptions?: boolean;
-  permitEnablingDebugOptions?: boolean;
+  children?: React.ReactNode;
 };
 
 export type TargetSetup = {
@@ -147,6 +153,44 @@ const getInitialValues = (): FormState => {
     playingSong: "MapSong",
     leadCycleSpeed: defaultWild3CycleOptions.leadCycleSpeed,
     cycleTiming: "Retail",
+  };
+};
+
+const getInitialValuesWithPrefill = (
+  prefill: Wild3CalibratorPrefill | null | undefined,
+  alwaysShowAdvancedCycleOptions: boolean,
+): FormState => {
+  const defaults = getInitialValues();
+
+  if (prefill == null) {
+    return {
+      ...defaults,
+      useAdvancedCycleOptions: alwaysShowAdvancedCycleOptions,
+    };
+  }
+
+  return {
+    ...defaults,
+    map: prefill.map,
+    action: prefill.action,
+    feebasState: prefill.feebasState,
+    feebasVblankCount: prefill.feebasVblankCount,
+    roamerState: prefill.roamerState,
+    massOutbreakState: prefill.massOutbreakState,
+    leadIdx: gen3Leads.findIndex((lead) => isEqual(lead, prefill.lead)),
+    usingPaintingReseeding: prefill.targetPaintingAdvs.before !== 0,
+    targetFrameBeforePainting: prefill.targetPaintingAdvs.before || 1,
+    targetAdvance: prefill.targetPaintingAdvs.after,
+    targetMethod: prefill.targetMethod,
+    requiresWhiteFlute: prefill.requiresWhiteFlute,
+    safariPokeblock: prefill.safariPokeblock,
+    feebasCycles: prefill.feebasCycles == null ? [] : [prefill.feebasCycles],
+    useAutomaticFeebasVblankCount:
+      prefill.feebasState !== "OnFeebasTile" ||
+      prefill.feebasVblankCount == null,
+    useAdvancedCycleOptions: true,
+    weather: prefill.audioInfluences.weather,
+    playingSong: prefill.audioInfluences.playing_song,
   };
 };
 
@@ -211,7 +255,6 @@ type FieldsProps = {
   usingPaintingReseeding: boolean;
   equivalentInitialAdvs: number;
   alwaysShowAdvancedCycleOptions: boolean;
-  permitEnablingDebugOptions: boolean;
 };
 
 const Fields = ({
@@ -222,7 +265,6 @@ const Fields = ({
   usingPaintingReseeding,
   equivalentInitialAdvs,
   alwaysShowAdvancedCycleOptions,
-  permitEnablingDebugOptions,
 }: FieldsProps) => {
   const {
     actions,
@@ -243,11 +285,7 @@ const Fields = ({
     return <FormSection>{mapField}</FormSection>;
   }
 
-  const cycleOptionsFields = (
-    <LeadCycleSpeedFields
-      permitEnablingDebugOptions={permitEnablingDebugOptions}
-    />
-  );
+  const cycleOptionsFields = <LeadCycleSpeedFields />;
 
   return (
     <FormSection>
@@ -333,61 +371,81 @@ const Fields = ({
   );
 };
 
-const LeadCycleSpeedFields = ({
-  permitEnablingDebugOptions,
-}: {
-  permitEnablingDebugOptions: boolean;
-}) => {
+export const useWild3TargetSetup = (): TargetSetup | null => {
   const values = useWatch_UNSAFE<FormState>();
-  const { setFieldValue } = useFormContext<FormState>();
   const parsedValues = Validator.safeParse(values);
 
-  if (!parsedValues.success) {
+  return parsedValues.success
+    ? convertFormStateValuesToTargetSetup(parsedValues.data)
+    : null;
+};
+
+const LeadCycleSpeedFields = () => {
+  const { setFieldValue } = useFormContext<FormState>();
+  const targetSetup = useWild3TargetSetup();
+
+  if (targetSetup == null) {
     return null;
   }
 
-  const targetSetup = convertFormStateValuesToTargetSetup(parsedValues.data);
-  const audioInfluences = targetSetup.cycleOptions.audioInfluences;
+  const { audioInfluences, leadCycleSpeed } = targetSetup.cycleOptions;
+  const { weathers, playingSongs } = getWild3AudioInfluenceOptions(
+    targetSetup.map,
+    targetSetup.action,
+  );
 
   return (
-    <Wild3LeadCycleSpeedSelector
-      targetSetup={targetSetup}
-      feebasCycles={
-        parsedValues.data.feebasState === "OnFeebasTile"
-          ? (parsedValues.data.feebasCycles[0] ?? null)
-          : null
-      }
-      audioInfluences={audioInfluences}
-      setAudioInfluences={(audio) => {
-        if (audio.weather !== parsedValues.data.weather) {
-          setFieldValue("weather", audio.weather);
-        }
-
-        if (audio.playing_song !== parsedValues.data.playingSong) {
-          setFieldValue("playingSong", audio.playing_song);
-        }
-      }}
-      permitEnablingDebugOptions={permitEnablingDebugOptions}
-      leadCycleSpeed={targetSetup.cycleOptions.leadCycleSpeed}
-      setLeadCycleSpeed={(speed) => {
-        if (speed !== parsedValues.data.leadCycleSpeed) {
-          setFieldValue("leadCycleSpeed", speed);
-        }
-      }}
-      useMgbaCycleTiming={targetSetup.cycleOptions.useMgbaCycleTiming}
-      setUseMgbaCycleTiming={(useMgba) =>
-        setFieldValue("cycleTiming", useMgba ? "mGBA" : "Retail")
-      }
-    />
+    <>
+      <FormSection>
+        {weathers.length > 1 && (
+          <SelectField
+            label="Weather audio"
+            value={audioInfluences.weather}
+            options={toOptions(weathers, formatWild3Weather)}
+            onChange={(weather) => setFieldValue("weather", weather)}
+          />
+        )}
+        {playingSongs.length > 1 && (
+          <SelectField
+            label="Playing song"
+            value={audioInfluences.playing_song}
+            options={toOptions(playingSongs, formatPlayingSong)}
+            onChange={(song) => setFieldValue("playingSong", song)}
+          />
+        )}
+        <FormSelectField<FormState>
+          name="cycleTiming"
+          label="Cycle timing"
+          options={[
+            { label: "Retail", value: "Retail" },
+            { label: "mGBA", value: "mGBA" },
+          ]}
+        />
+      </FormSection>
+      {targetSetup.lead !== "Egg" && (
+        <FormSection>
+          <Wild3LeadCycleSpeedInput
+            label="Lead Cycle Speed"
+            {...leadCycleSpeedTooltip()}
+            idealLeadCycleSpeed={null}
+            leadCycleSpeed={leadCycleSpeed}
+            setLeadCycleSpeed={(speed) => {
+              if (speed !== leadCycleSpeed) {
+                setFieldValue("leadCycleSpeed", speed);
+              }
+            }}
+          />
+        </FormSection>
+      )}
+      <Wild3CalibratorLink targetSetup={targetSetup} />
+    </>
   );
 };
 
 export const Wild3TargetSetupInputFields = ({
   alwaysShowAdvancedCycleOptions = false,
-  permitEnablingDebugOptions = false,
 }: {
   alwaysShowAdvancedCycleOptions?: boolean;
-  permitEnablingDebugOptions?: boolean;
 }) => {
   const map = useWatch_UNSAFE<FormState, "map">({ name: "map" });
   const action = useWatch_UNSAFE<FormState, "action">({ name: "action" });
@@ -424,7 +482,6 @@ export const Wild3TargetSetupInputFields = ({
       usingPaintingReseeding={usingPaintingReseeding}
       equivalentInitialAdvs={equivalentInitialAdvs}
       alwaysShowAdvancedCycleOptions={alwaysShowAdvancedCycleOptions}
-      permitEnablingDebugOptions={permitEnablingDebugOptions}
     />
   );
 };
@@ -433,7 +490,7 @@ export const Wild3TargetSetupInput = ({
   setTargetSetup,
   prefill,
   alwaysShowAdvancedCycleOptions = false,
-  permitEnablingDebugOptions = false,
+  children,
 }: Props) => {
   const onSubmit: ToolFormSubmit<FormState> = async (values) => {
     const targetSetup = convertFormStateValuesToTargetSetup(values);
@@ -448,52 +505,36 @@ export const Wild3TargetSetupInput = ({
       useCommonRange: !targetSetup.cycleOptions.useAdvancedCycleOptions,
       useMgbaCycleTiming: targetSetup.cycleOptions.useMgbaCycleTiming,
     });
-    setTargetSetup(content == null ? null : targetSetup);
+    setTargetSetup?.(content == null ? null : targetSetup);
   };
 
-  const initialValues = getInitialValues();
-  initialValues.useAdvancedCycleOptions = alwaysShowAdvancedCycleOptions;
-  if (prefill != null) {
-    initialValues.map = prefill.map;
-    initialValues.action = prefill.action;
-    initialValues.feebasState = prefill.feebasState;
-    initialValues.feebasVblankCount = prefill.feebasVblankCount;
-    initialValues.roamerState = prefill.roamerState;
-    initialValues.massOutbreakState = prefill.massOutbreakState;
-    initialValues.leadIdx = gen3Leads.findIndex((lead) =>
-      isEqual(lead, prefill.lead),
-    );
-    initialValues.usingPaintingReseeding =
-      prefill.targetPaintingAdvs.before !== 0;
-    initialValues.targetFrameBeforePainting =
-      prefill.targetPaintingAdvs.before || 1;
-    initialValues.targetAdvance = prefill.targetPaintingAdvs.after;
-    initialValues.targetMethod = prefill.targetMethod;
-    initialValues.requiresWhiteFlute = prefill.requiresWhiteFlute;
-    initialValues.safariPokeblock = prefill.safariPokeblock;
-    initialValues.feebasCycles =
-      prefill.feebasCycles == null ? [] : [prefill.feebasCycles];
-    initialValues.useAutomaticFeebasVblankCount =
-      prefill.feebasState !== "OnFeebasTile" ||
-      prefill.feebasVblankCount == null;
-    initialValues.useAdvancedCycleOptions = true;
-    initialValues.weather = prefill.audioInfluences.weather;
-    initialValues.playingSong = prefill.audioInfluences.playing_song;
+  const initialValues = getInitialValuesWithPrefill(
+    prefill,
+    alwaysShowAdvancedCycleOptions,
+  );
+
+  const fields = (
+    <>
+      <Wild3TargetSetupInputFields
+        alwaysShowAdvancedCycleOptions={alwaysShowAdvancedCycleOptions}
+      />
+      {children}
+    </>
+  );
+  const formProps = { validationSchema: Validator, initialValues };
+
+  if (setTargetSetup == null) {
+    return <ToolForm<FormState, never> {...formProps}>{fields}</ToolForm>;
   }
 
   return (
     <ToolForm<FormState, never>
-      validationSchema={Validator}
-      initialValues={initialValues}
+      {...formProps}
       onSubmit={onSubmit}
       submitTrackerId="wild3_calib_target"
-      rowKey="uid"
       submitButtonLabel="Calculate Target"
     >
-      <Wild3TargetSetupInputFields
-        alwaysShowAdvancedCycleOptions={alwaysShowAdvancedCycleOptions}
-        permitEnablingDebugOptions={permitEnablingDebugOptions}
-      />
+      {fields}
     </ToolForm>
   );
 };

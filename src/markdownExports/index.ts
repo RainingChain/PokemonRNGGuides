@@ -198,9 +198,9 @@ const tools = {
     () => import("~/rngToolsUi/gen3/wild/wild3LeadCycleSpeedSelector"),
     (mod) => mod.Wild3LeadCycleSpeedSelector,
   ),
-  Wild3TargetSetupAndLeadInputStandalone: lazyLoad(
-    () => import("~/rngToolsUi/gen3/wild/wild3TargetSetupAndLeadInput"),
-    (mod) => mod.Wild3TargetSetupAndLeadInputStandalone,
+  Wild3LikelihoodCalibrator: lazyLoad(
+    () => import("~/rngToolsUi/gen3/wild/wild3LikelihoodCalibrator"),
+    (mod) => mod.Wild3LikelihoodCalibrator,
   ),
   Gen3PidSpeedCalculator: lazyLoad(
     () => import("~/rngToolsUi/gen3/pidSpeedCalculator"),
