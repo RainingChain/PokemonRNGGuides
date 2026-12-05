@@ -19,6 +19,7 @@ import {
 import { toOptions } from "~/utils/options";
 import { useFormContext, useWatch_UNSAFE } from "~/hooks/form";
 import { z } from "zod";
+import React from "react";
 
 import {
   formatMapName,
@@ -501,6 +502,26 @@ const Wild3CalibSetupLink = () => {
   );
 };
 
+const Wild3CalibSetupFields = ({
+  onSetupChange,
+}: {
+  onSetupChange: () => void;
+}) => {
+  const values = useWatch_UNSAFE<FormState>();
+  const previousValues = React.useRef(values);
+
+  React.useEffect(() => {
+    if (isEqual(previousValues.current, values)) {
+      return;
+    }
+
+    previousValues.current = values;
+    onSetupChange();
+  }, [values, onSetupChange]);
+
+  return <Wild3TargetSetupInputFields />;
+};
+
 export const Wild3CalibSetupInput = ({
   setTargetSetup,
 }: {
@@ -530,7 +551,7 @@ export const Wild3CalibSetupInput = ({
       submitTrackerId="wild3_calib_target"
       submitButtonLabel="Calculate Target"
     >
-      <Wild3TargetSetupInputFields />
+      <Wild3CalibSetupFields onSetupChange={() => setTargetSetup(null)} />
     </ToolForm>
   );
 };

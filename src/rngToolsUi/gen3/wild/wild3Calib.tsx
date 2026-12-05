@@ -106,6 +106,8 @@ export const Wild3Calib = ({
   );
   const [targetSetupHasEncounter, setTargetSetupHasEncounter] =
     React.useState(false);
+  const [battleVideoTargetPaintingAdvs, setBattleVideoTargetPaintingAdvs] =
+    React.useState<TargetSetup["targetPaintingAdvs"] | null>(null);
 
   React.useEffect(() => {
     setTargetSetup(targetSetupProp ?? null);
@@ -140,8 +142,12 @@ export const Wild3Calib = ({
     }).then(({ content, hasEncounter }) => {
       setTargetSetupResult(content);
       setTargetSetupHasEncounter(hasEncounter);
+
+      if (hasEncounter && targetSetupProp == null) {
+        setBattleVideoTargetPaintingAdvs(targetSetup.targetPaintingAdvs);
+      }
     });
-  }, [targetSetup, simplified]);
+  }, [targetSetup, targetSetupProp, simplified]);
 
   const [battleVideoInfo, setBattleVideoInfo] =
     React.useState<BattleVideoInfo | null>(battleVideoInfoProp ?? null);
@@ -217,13 +223,13 @@ export const Wild3Calib = ({
   ];
 
   const battleVideoInfoInputForm = () => {
-    if (targetSetup == null || !targetSetupHasEncounter) {
+    if (battleVideoTargetPaintingAdvs == null) {
       return null;
     }
 
     return (
       <BattleVideoInfoInput
-        targetPaintingAdvs={targetSetup.targetPaintingAdvs}
+        targetPaintingAdvs={battleVideoTargetPaintingAdvs}
         setBattleVideoInfo={setBattleVideoInfo}
       />
     );
@@ -365,13 +371,15 @@ export const Wild3Calib = ({
     <Flex gap={32} vertical>
       {targetSetupProp == null ? targetSetupInputForm() : infoFromPrevSteps()}
 
-      {targetSetupProp == null && targetSetupResult != null && (
-        <FormCard>
-          <FormSummary
-            rows={[{ label: "Target Pokémon", value: targetSetupResult }]}
-          />
-        </FormCard>
-      )}
+      {targetSetupProp == null &&
+        targetSetup != null &&
+        targetSetupResult != null && (
+          <FormCard>
+            <FormSummary
+              rows={[{ label: "Target Pokémon", value: targetSetupResult }]}
+            />
+          </FormCard>
+        )}
 
       {targetSetupProp == null && battleVideoInfoInputForm()}
 
