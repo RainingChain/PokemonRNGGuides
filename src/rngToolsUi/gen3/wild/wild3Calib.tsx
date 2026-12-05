@@ -7,7 +7,10 @@ import {
   type SummaryRow,
 } from "~/components/form";
 import { EmbeddedRunTimer } from "~/rngToolsUi/timer/embeddedRunTimer";
-import { TargetSetup } from "./wild3TargetSetupInput";
+import {
+  type TargetSetup,
+  Wild3CalibSetupInput,
+} from "./wild3TargetSetupInput";
 import { Wild3CalibCaughtMon } from "./wild3CalibCaughtMon.component";
 import { Gen3Console, gen3ConsoleFpsMap } from "~/types/console";
 import {
@@ -31,7 +34,6 @@ import Instructions_calib_skip_setup from "./instructions_calib_skip_setup.mdx";
 import { Wild3Action } from "../../../../rng_tools/pkg/rng_tools";
 import { Wild3PokeblockDescription } from "~/components/form/pokemon/pokeblockField";
 import { AVERAGE_LEAD_CYCLE_SPEED } from "./wild3LeadCycleSpeedInput";
-import { Wild3CalibSetupInput } from "./wild3TargetSetupInput";
 import { Gen3CalibFields, CalibOffset } from "../pokemonRng/calib";
 import { getGen3CalibPreviousStepRows } from "../pokemonRng/labels";
 import {
@@ -133,10 +135,10 @@ export const Wild3Calib = ({
     calculateTargetSetupResult({
       targetSetup,
       leadCycleSpeed: targetSetup.cycleOptions.useAdvancedCycleOptions
-        ? finalLeadCycleSpeed
+        ? targetSetup.cycleOptions.leadCycleSpeed
         : null,
-      audioInfluences: finalAudioInfluences,
-      feebasCycles: finalFeebasCycles,
+      audioInfluences: targetSetup.cycleOptions.audioInfluences,
+      feebasCycles: targetSetup.feebasCycle,
       showProbabilityInfo: !simplified,
       useCommonRange: !targetSetup.cycleOptions.useAdvancedCycleOptions,
       useMgbaCycleTiming: targetSetup.cycleOptions.useMgbaCycleTiming,

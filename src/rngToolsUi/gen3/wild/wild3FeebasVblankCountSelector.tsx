@@ -1,11 +1,10 @@
 import { Wild3Weather } from "~/rngTools";
 import { FieldFrame, FormSwitchField, useFieldIds } from "~/components/form";
-import { useField } from "~/hooks/form";
+import { useField, useWatch_UNSAFE } from "~/hooks/form";
 import React from "react";
 import styled from "@emotion/styled";
 import { getAllFeebasCycleDistributions } from "./data/initial_cycle/feebas_cycle_info";
 import { formatProbability } from "~/utils/formatProbability";
-import { useWatch_UNSAFE } from "~/hooks/form";
 import type { FormState } from "./wild3TargetSetupInput";
 
 export const getMostProbableFeebasVblankCount = (

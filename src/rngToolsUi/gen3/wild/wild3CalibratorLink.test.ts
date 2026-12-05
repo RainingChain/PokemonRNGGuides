@@ -23,6 +23,7 @@ const targetSetup: TargetSetup = {
   cycleOptions: {
     ...defaultWild3CycleOptions,
     audioInfluences: { weather: "Rain", playing_song: "BikeSong" },
+    leadCycleSpeed: 603,
   },
 };
 
@@ -44,6 +45,7 @@ test("calibrator link preserves selected setup without ACE SID", () => {
     safariPokeblock: null,
     feebasCycles: null,
     audioInfluences: { weather: "Rain", playing_song: "BikeSong" },
+    leadCycleSpeed: 603,
   });
 });
 
@@ -71,6 +73,7 @@ test("calibrator link preserves the selected Feebas cycle", () => {
     safariPokeblock: null,
     feebasCycles: 651714,
     audioInfluences: { weather: "Rain", playing_song: "BikeSong" },
+    leadCycleSpeed: 603,
   });
 });
 
