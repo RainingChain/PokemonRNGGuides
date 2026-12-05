@@ -99,12 +99,9 @@ const Validator = z
   );
 
 type Props = {
-  setTargetSetup: (
-    targetSetup: TargetSetup | null,
-    feebasCycles?: number | null,
-  ) => void;
+  setTargetSetup: (targetSetup: TargetSetup | null) => void;
   prefill?: Wild3CalibratorPrefill | null;
-  showAdvancedByDefault?: boolean;
+  alwaysShowAdvancedCycleOptions?: boolean;
   permitEnablingDebugOptions?: boolean;
 };
 
@@ -113,6 +110,7 @@ export type TargetSetup = {
   action: Wild3Action;
   feebasState: Wild3FeebasState;
   feebasVblankCount: number | null;
+  feebasCycle: number | null;
   roamerState: Wild3RoamerState;
   massOutbreakState: Wild3MassOutbreakState;
   lead: Gen3Lead;
@@ -184,6 +182,7 @@ const convertFormStateValuesToTargetSetup = (
       after: values.targetAdvance,
     },
     feebasVblankCount,
+    feebasCycle: values.feebasState === "OnFeebasTile" ? feebasCycle : null,
     targetMethod: values.targetMethod,
     requiresWhiteFlute:
       values.action === "RockSmash" && values.requiresWhiteFlute,
@@ -211,6 +210,7 @@ type FieldsProps = {
   feebasCycles: number[];
   usingPaintingReseeding: boolean;
   equivalentInitialAdvs: number;
+  alwaysShowAdvancedCycleOptions: boolean;
   permitEnablingDebugOptions: boolean;
 };
 
@@ -221,6 +221,7 @@ const Fields = ({
   feebasCycles,
   usingPaintingReseeding,
   equivalentInitialAdvs,
+  alwaysShowAdvancedCycleOptions,
   permitEnablingDebugOptions,
 }: FieldsProps) => {
   const {
@@ -241,6 +242,12 @@ const Fields = ({
   if (actions.length === 0) {
     return <FormSection>{mapField}</FormSection>;
   }
+
+  const cycleOptionsFields = (
+    <LeadCycleSpeedFields
+      permitEnablingDebugOptions={permitEnablingDebugOptions}
+    />
+  );
 
   return (
     <FormSection>
@@ -281,14 +288,16 @@ const Fields = ({
         label="Target method"
         options={toOptions(supportedGen3Methods)}
       />
-      <FormSwitchField<FormState>
-        name="useAdvancedCycleOptions"
-        label="Display advanced cycle calibration options"
-      >
-        <LeadCycleSpeedFields
-          permitEnablingDebugOptions={permitEnablingDebugOptions}
-        />
-      </FormSwitchField>
+      {alwaysShowAdvancedCycleOptions ? (
+        cycleOptionsFields
+      ) : (
+        <FormSwitchField<FormState>
+          name="useAdvancedCycleOptions"
+          label="Display advanced cycle calibration options"
+        >
+          {cycleOptionsFields}
+        </FormSwitchField>
+      )}
       {feebas_states.length > 1 && (
         <>
           <FormSelectField<FormState>
@@ -374,8 +383,10 @@ const LeadCycleSpeedFields = ({
 };
 
 export const Wild3TargetSetupInputFields = ({
+  alwaysShowAdvancedCycleOptions = false,
   permitEnablingDebugOptions = false,
 }: {
+  alwaysShowAdvancedCycleOptions?: boolean;
   permitEnablingDebugOptions?: boolean;
 }) => {
   const map = useWatch_UNSAFE<FormState, "map">({ name: "map" });
@@ -412,6 +423,7 @@ export const Wild3TargetSetupInputFields = ({
       feebasCycles={feebasCycles}
       usingPaintingReseeding={usingPaintingReseeding}
       equivalentInitialAdvs={equivalentInitialAdvs}
+      alwaysShowAdvancedCycleOptions={alwaysShowAdvancedCycleOptions}
       permitEnablingDebugOptions={permitEnablingDebugOptions}
     />
   );
@@ -420,31 +432,27 @@ export const Wild3TargetSetupInputFields = ({
 export const Wild3TargetSetupInput = ({
   setTargetSetup,
   prefill,
-  showAdvancedByDefault = false,
+  alwaysShowAdvancedCycleOptions = false,
   permitEnablingDebugOptions = false,
 }: Props) => {
   const onSubmit: ToolFormSubmit<FormState> = async (values) => {
     const targetSetup = convertFormStateValuesToTargetSetup(values);
-    const feebasCycles =
-      values.feebasState === "OnFeebasTile"
-        ? (values.feebasCycles[0] ?? null)
-        : null;
     const { content } = await calculateTargetSetupResult({
       targetSetup,
       leadCycleSpeed: targetSetup.cycleOptions.useAdvancedCycleOptions
         ? targetSetup.cycleOptions.leadCycleSpeed
         : null,
       audioInfluences: targetSetup.cycleOptions.audioInfluences,
-      feebasCycles,
+      feebasCycles: targetSetup.feebasCycle,
       showProbabilityInfo: false,
       useCommonRange: !targetSetup.cycleOptions.useAdvancedCycleOptions,
       useMgbaCycleTiming: targetSetup.cycleOptions.useMgbaCycleTiming,
     });
-    setTargetSetup(content == null ? null : targetSetup, feebasCycles);
+    setTargetSetup(content == null ? null : targetSetup);
   };
 
   const initialValues = getInitialValues();
-  initialValues.useAdvancedCycleOptions = showAdvancedByDefault;
+  initialValues.useAdvancedCycleOptions = alwaysShowAdvancedCycleOptions;
   if (prefill != null) {
     initialValues.map = prefill.map;
     initialValues.action = prefill.action;
@@ -483,6 +491,7 @@ export const Wild3TargetSetupInput = ({
       submitButtonLabel="Calculate Target"
     >
       <Wild3TargetSetupInputFields
+        alwaysShowAdvancedCycleOptions={alwaysShowAdvancedCycleOptions}
         permitEnablingDebugOptions={permitEnablingDebugOptions}
       />
     </ToolForm>

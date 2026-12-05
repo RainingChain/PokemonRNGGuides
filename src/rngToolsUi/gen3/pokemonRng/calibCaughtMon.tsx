@@ -250,6 +250,7 @@ export const createColumns = (
   lastRareCandyValue: number,
   onRemove: (onRemove: CaughtMonResult) => void,
   onUpdateCalib?: (selected: CaughtMonResult) => void,
+  showAdvancedFields = true,
 ): ResultColumn<CaughtMonResult>[] => {
   return [
     {
@@ -307,6 +308,7 @@ export const createColumns = (
     {
       title: "Remove",
       dataIndex: "advance",
+      show: showAdvancedFields,
       render: (_, values) => {
         return (
           <Button
@@ -322,7 +324,7 @@ export const createColumns = (
         );
       },
     },
-    ...ivInfoColumns(lastRareCandyValue),
+    ...(showAdvancedFields ? ivInfoColumns(lastRareCandyValue) : []),
   ];
 };
 

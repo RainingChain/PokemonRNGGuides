@@ -30,7 +30,6 @@ import { FeebasTileVisualizerButton } from "./feebasMap";
 import { Wild3UiMapNameWithAudioTooltip } from "./wild3UiMapNameWithAudioTooltip";
 
 import {
-  type Wild3AudioInfluences,
   getCommonWild3CycleData,
   formatWild3Likelihood,
 } from "./wild3AudioInfluences";
@@ -309,9 +308,6 @@ type Props = {
   showLevels: boolean;
   tidForAceSid: AceSidConfig | null;
   setTargetSetup: (targetSetup: TargetSetup | null) => void;
-  setFeebasCycles: (feebasCycles: number | null) => void;
-  setAudioInfluences: (audioInfluences: Wild3AudioInfluences) => void;
-  setLeadCycleSpeed: (leadCycleSpeed: number) => void;
 };
 
 const setupInfoToTargetSetup = (
@@ -329,6 +325,7 @@ const setupInfoToTargetSetup = (
     action: setupInfo.action,
     feebasState: setupInfo.feebas_state,
     feebasVblankCount: setupInfo.feebas_vblank_count ?? null,
+    feebasCycle: setupInfo.primaryCycleData?.feebas_cycle ?? null,
     roamerState: setupInfo.roamer_state,
     massOutbreakState: setupInfo.mass_outbreak_state,
     targetPaintingAdvs: {
@@ -357,9 +354,6 @@ const setupInfoToTargetSetup = (
 
 export const Wild3ResultSetupInfos = ({
   setTargetSetup,
-  setFeebasCycles,
-  setAudioInfluences,
-  setLeadCycleSpeed,
   selectedPidPathResult,
   rngManipulatedLeadPid,
   showLevels,
@@ -409,14 +403,6 @@ export const Wild3ResultSetupInfos = ({
             rngManipulatedLeadPid,
           );
     setTargetSetup(newTargetSetup);
-    setFeebasCycles(setupInfo?.primaryCycleData?.feebas_cycle ?? null);
-    setLeadCycleSpeed(
-      newTargetSetup?.cycleOptions.leadCycleSpeed ?? AVERAGE_LEAD_CYCLE_SPEED,
-    );
-
-    if (setupInfo != null) {
-      setAudioInfluences(setupInfo.targetAudioInfluences);
-    }
   };
 
   return (
@@ -437,8 +423,6 @@ export const Wild3ResultSetupInfos = ({
                 tidForAceSid,
                 rngManipulatedLeadPid,
               ),
-              selectedSetupInfo.primaryCycleData?.feebas_cycle ?? null,
-              selectedSetupInfo.targetAudioInfluences,
             )}
             target="_blank"
             rel="noopener noreferrer"

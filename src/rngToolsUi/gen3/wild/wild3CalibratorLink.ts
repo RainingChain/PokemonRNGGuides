@@ -9,10 +9,7 @@ import {
   wild3MassOutbreakStates,
   wild3RoamerStates,
 } from "./utils";
-import {
-  type Wild3AudioInfluences,
-  wild3AudioInfluencesSchema,
-} from "./wild3AudioInfluences";
+import { wild3AudioInfluencesSchema } from "./wild3AudioInfluences";
 import type { TargetSetup } from "./wild3TargetSetupInput";
 import { getWild3EmeraldGameData } from "./data/wild3GameData";
 
@@ -46,15 +43,11 @@ const calibratorPrefillSchema = z
 
 export type Wild3CalibratorPrefill = z.infer<typeof calibratorPrefillSchema>;
 
-export const createWild3CalibratorHref = (
-  targetSetup: TargetSetup,
-  feebasCycles: number | null,
-  audioInfluences: Wild3AudioInfluences,
-): string => {
+export const createWild3CalibratorHref = (targetSetup: TargetSetup): string => {
   const prefill = calibratorPrefillSchema.parse({
     ...targetSetup,
-    feebasCycles,
-    audioInfluences,
+    feebasCycles: targetSetup.feebasCycle,
+    audioInfluences: targetSetup.cycleOptions.audioInfluences,
   });
   const params = new URLSearchParams({ setup: JSON.stringify(prefill) });
 

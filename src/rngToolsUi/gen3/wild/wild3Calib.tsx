@@ -36,7 +36,6 @@ import { Gen3CalibFields, CalibOffset } from "../pokemonRng/calib";
 import { getGen3CalibPreviousStepRows } from "../pokemonRng/labels";
 import {
   defaultAudioInfluences,
-  type Wild3AudioInfluences,
   formatWild3Weather,
   formatPlayingSong,
   getWild3AudioInfluenceOptions,
@@ -84,10 +83,7 @@ const getEncounterTimerLabel = (action: Wild3Action | undefined): string => {
 
 type Props = AllOrNone<{
   targetSetup: TargetSetup;
-  audioInfluences: Wild3AudioInfluences;
   battleVideoInfo: BattleVideoInfo;
-  leadCycleSpeed: number;
-  feebasCycles?: number | null;
   clearAll?: () => void;
 }> & {
   displayInstructions?: boolean;
@@ -98,9 +94,6 @@ type Props = AllOrNone<{
 
 export const Wild3Calib = ({
   targetSetup: targetSetupProp,
-  audioInfluences: audioInfluencesProp,
-  leadCycleSpeed: leadCycleSpeedProp,
-  feebasCycles: feebasCyclesProp,
   battleVideoInfo: battleVideoInfoProp,
   clearAll,
   displayInstructions = true,
@@ -111,9 +104,6 @@ export const Wild3Calib = ({
   const [targetSetup, setTargetSetup] = React.useState<TargetSetup | null>(
     targetSetupProp ?? null,
   );
-  const [localFeebasCycles, setLocalFeebasCycles] = React.useState<
-    number | null
-  >(null);
   const [targetSetupHasEncounter, setTargetSetupHasEncounter] =
     React.useState(false);
 
@@ -125,15 +115,10 @@ export const Wild3Calib = ({
     React.useState<React.ReactNode>(null);
 
   const finalLeadCycleSpeed =
-    targetSetup?.cycleOptions.leadCycleSpeed ??
-    leadCycleSpeedProp ??
-    AVERAGE_LEAD_CYCLE_SPEED;
+    targetSetup?.cycleOptions.leadCycleSpeed ?? AVERAGE_LEAD_CYCLE_SPEED;
   const finalAudioInfluences =
-    targetSetup?.cycleOptions.audioInfluences ??
-    audioInfluencesProp ??
-    defaultAudioInfluences;
-  const finalFeebasCycles =
-    feebasCyclesProp === undefined ? localFeebasCycles : feebasCyclesProp;
+    targetSetup?.cycleOptions.audioInfluences ?? defaultAudioInfluences;
+  const finalFeebasCycles = targetSetup?.feebasCycle ?? null;
 
   React.useEffect(() => {
     if (targetSetup == null) {
@@ -156,13 +141,7 @@ export const Wild3Calib = ({
       setTargetSetupResult(content);
       setTargetSetupHasEncounter(hasEncounter);
     });
-  }, [
-    finalLeadCycleSpeed,
-    targetSetup,
-    finalAudioInfluences,
-    finalFeebasCycles,
-    simplified,
-  ]);
+  }, [targetSetup, simplified]);
 
   const [battleVideoInfo, setBattleVideoInfo] =
     React.useState<BattleVideoInfo | null>(battleVideoInfoProp ?? null);
@@ -191,12 +170,7 @@ export const Wild3Calib = ({
   const targetSetupInputForm = () => (
     <>
       {displayInstructions && <Instructions_calib_skip_setup />}
-      <Wild3TargetSetupInput
-        setTargetSetup={(setup, feebasCycles) => {
-          handleTargetSetupChange(setup);
-          setLocalFeebasCycles(feebasCycles ?? null);
-        }}
-      />
+      <Wild3TargetSetupInput setTargetSetup={handleTargetSetupChange} />
     </>
   );
 
@@ -384,21 +358,12 @@ export const Wild3Calib = ({
     );
   };
 
-  const inputForms = () => {
-    return (
-      <>
-        {targetSetupInputForm()}
-        {battleVideoInfoInputForm()}
-      </>
-    );
-  };
-
   const usingBattleVideo =
     (battleVideoInfo?.battleVideoAdvAfterPainting ?? 0) > 0;
 
   return (
     <Flex gap={32} vertical>
-      {targetSetupProp == null ? inputForms() : infoFromPrevSteps()}
+      {targetSetupProp == null ? targetSetupInputForm() : infoFromPrevSteps()}
 
       {targetSetupProp == null && targetSetupResult != null && (
         <FormCard>
@@ -407,6 +372,8 @@ export const Wild3Calib = ({
           />
         </FormCard>
       )}
+
+      {targetSetupProp == null && battleVideoInfoInputForm()}
 
       {canDoCalib && targetSetup != null && targetSetupHasEncounter && (
         <>
@@ -433,10 +400,7 @@ export const Wild3Calib = ({
           />
           <Wild3CalibCaughtMon
             targetSetup={targetSetup}
-            feebasCycles={finalFeebasCycles}
-            audioInfluences={finalAudioInfluences}
             setLatestHitAdv={setLatestHitAdv}
-            leadCycleSpeed={finalLeadCycleSpeed}
           />
           {hasHitTargetAdv && targetSetup != null && (
             <>
@@ -451,11 +415,7 @@ export const Wild3Calib = ({
                   <Instructions_calib_wrong_method />
                   {targetSetup.lead !== "Egg" && (
                     <a
-                      href={createWild3CalibratorHref(
-                        targetSetup,
-                        finalFeebasCycles,
-                        finalAudioInfluences,
-                      )}
+                      href={createWild3CalibratorHref(targetSetup)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

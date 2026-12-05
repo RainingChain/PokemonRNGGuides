@@ -11,6 +11,7 @@ const targetSetup: TargetSetup = {
   action: "SweetScentLand",
   feebasState: "NotInMap",
   feebasVblankCount: null,
+  feebasCycle: null,
   roamerState: "Inactive",
   massOutbreakState: "Inactive",
   lead: { Synchronize: "Adamant" },
@@ -19,14 +20,14 @@ const targetSetup: TargetSetup = {
   requiresWhiteFlute: false,
   safariPokeblock: null,
   aceSid: 5678,
-  cycleOptions: defaultWild3CycleOptions,
+  cycleOptions: {
+    ...defaultWild3CycleOptions,
+    audioInfluences: { weather: "Rain", playing_song: "BikeSong" },
+  },
 };
 
 test("calibrator link preserves selected setup without ACE SID", () => {
-  const href = createWild3CalibratorHref(targetSetup, null, {
-    weather: "Rain",
-    playing_song: "BikeSong",
-  });
+  const href = createWild3CalibratorHref(targetSetup);
   const search = new URL(href, "https://pokemonrng.com").search;
 
   expect(parseWild3CalibratorPrefill(search)).toEqual({
@@ -46,11 +47,35 @@ test("calibrator link preserves selected setup without ACE SID", () => {
   });
 });
 
-test("invalid or incomplete setup links use the blank form", () => {
-  const validHref = createWild3CalibratorHref(targetSetup, null, {
-    weather: "Rain",
-    playing_song: "BikeSong",
+test("calibrator link preserves the selected Feebas cycle", () => {
+  const feebasSetup: TargetSetup = {
+    ...targetSetup,
+    map: "MAP_ROUTE119",
+    feebasState: "OnFeebasTile",
+    feebasCycle: 651714,
+  };
+  const href = createWild3CalibratorHref(feebasSetup);
+  const search = new URL(href, "https://pokemonrng.com").search;
+
+  expect(parseWild3CalibratorPrefill(search)).toEqual({
+    map: "MAP_ROUTE119",
+    action: "SweetScentLand",
+    feebasState: "OnFeebasTile",
+    feebasVblankCount: null,
+    roamerState: "Inactive",
+    massOutbreakState: "Inactive",
+    lead: { Synchronize: "Adamant" },
+    targetPaintingAdvs: { before: 0, after: 1234 },
+    targetMethod: "Wild2",
+    requiresWhiteFlute: false,
+    safariPokeblock: null,
+    feebasCycles: 651714,
+    audioInfluences: { weather: "Rain", playing_song: "BikeSong" },
   });
+});
+
+test("invalid or incomplete setup links use the blank form", () => {
+  const validHref = createWild3CalibratorHref(targetSetup);
   const validSearch = new URL(validHref, "https://pokemonrng.com").search;
   const incompleteSetup = { map: "MAP_ROUTE101" };
 

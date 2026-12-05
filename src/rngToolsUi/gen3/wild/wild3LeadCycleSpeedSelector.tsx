@@ -42,6 +42,7 @@ import {
 import { toOptions } from "~/utils/options";
 import { getInitialCycleSummary } from "./data/initial_cycle_main";
 import { getFeebasTiles } from "./feebasMapData";
+import { createWild3CalibratorHref } from "./wild3CalibratorLink";
 
 /*
 Wild3LeadCycleSpeedSelector is used to set/calibrate leadCycleSpeed.
@@ -245,31 +246,34 @@ export const Wild3LeadCycleSpeedSelector = ({
             ]}
             onChange={(timing) => setUseMgbaCycleTiming(timing === "mGBA")}
           />
-          {isFeebas ? (
-            <>
-              {targetSetup.feebasVblankCount != null && feebasTile != null && (
+          {permitEnablingDebugOptions &&
+            (isFeebas ? (
+              <>
+                {targetSetup.feebasVblankCount != null &&
+                  feebasTile != null && (
+                    <Typography.Text>
+                      {targetSetup.feebasVblankCount} required Vblanks during
+                      Feebas tile check:{" "}
+                      {formatProbability(
+                        initial_cycle_distr?.feebas_vblank_count_probability ??
+                          0,
+                      )}{" "}
+                      likelihood when using tile
+                      {` (${feebasTile.ingameX}, ${feebasTile.ingameY}, ID=${feebasTile.ingameTileId})`}{" "}
+                      during {audioInfluences.weather} weather
+                    </Typography.Text>
+                  )}
                 <Typography.Text>
-                  {targetSetup.feebasVblankCount} required Vblanks during Feebas
-                  tile check:{" "}
-                  {formatProbability(
-                    initial_cycle_distr?.feebas_vblank_count_probability ?? 0,
-                  )}{" "}
-                  likelihood when using tile
-                  {` (${feebasTile.ingameX}, ${feebasTile.ingameY}, ID=${feebasTile.ingameTileId})`}{" "}
-                  during {audioInfluences.weather} weather
+                  Possible cycle after Feebas tile check:{" "}
+                  {formatInitialCycleSummary(initialCycleSummary)}
                 </Typography.Text>
-              )}
+              </>
+            ) : (
               <Typography.Text>
-                Possible cycle after Feebas tile check:{" "}
+                Possible initial cycle (impacted by audio):{" "}
                 {formatInitialCycleSummary(initialCycleSummary)}
               </Typography.Text>
-            </>
-          ) : (
-            <Typography.Text>
-              Possible initial cycle (impacted by audio):{" "}
-              {formatInitialCycleSummary(initialCycleSummary)}
-            </Typography.Text>
-          )}
+            ))}
         </FormSection>
         <FormSection>
           {targetSetup.lead === "Egg" ? (
@@ -288,12 +292,6 @@ export const Wild3LeadCycleSpeedSelector = ({
         </FormSection>
       </FormCard>
 
-      <ResultTable<UiResult>
-        columns={getColumns(targetSetup)}
-        rowKey="uid"
-        dataSource={distributions?.uiResults ?? []}
-      />
-
       {distributions != null &&
         !distributions.hasError &&
         distributions.uiResults.length === 0 && (
@@ -302,14 +300,29 @@ export const Wild3LeadCycleSpeedSelector = ({
           </Typography.Text>
         )}
 
-      {permitEnablingDebugOptions && (
-        <Wild3CycleAtMoments
-          leadCycleSpeed={actualLeadCycleSpeed}
-          targetSetup={targetSetup}
-          feebasCycles={feebasCycles}
-          audioInfluences={audioInfluences}
-          useMgbaCycleTiming={useMgbaCycleTiming}
-        />
+      {permitEnablingDebugOptions ? (
+        <>
+          <ResultTable<UiResult>
+            columns={getColumns(targetSetup)}
+            rowKey="uid"
+            dataSource={distributions?.uiResults ?? []}
+          />
+          <Wild3CycleAtMoments
+            leadCycleSpeed={actualLeadCycleSpeed}
+            targetSetup={targetSetup}
+            feebasCycles={feebasCycles}
+            audioInfluences={audioInfluences}
+            useMgbaCycleTiming={useMgbaCycleTiming}
+          />
+        </>
+      ) : (
+        <a
+          href={createWild3CalibratorHref(targetSetup)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Wild Method Likelihood Calibrator
+        </a>
       )}
     </>
   );

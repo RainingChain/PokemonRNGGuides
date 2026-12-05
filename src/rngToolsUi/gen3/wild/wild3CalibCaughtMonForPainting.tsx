@@ -50,6 +50,7 @@ const createTargetSetupAtVictoryRoad = (targetPaintingAdvs: {
     safariPokeblock: null,
     aceSid: null, // Unused
     feebasVblankCount: null,
+    feebasCycle: null,
     cycleOptions: { ...defaultWild3CycleOptions, leadCycleSpeed: 0 },
   };
 };

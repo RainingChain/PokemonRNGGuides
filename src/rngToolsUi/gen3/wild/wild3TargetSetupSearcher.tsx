@@ -231,16 +231,10 @@ const getPidPathColumns = (
 
 type Props = {
   setTargetSetup: (targetSetup: TargetSetup | null) => void;
-  setFeebasCycles: (feebasCycles: number | null) => void;
-  setLeadCycleSpeed: (leadCycleSpeed: number) => void;
-  setAudioInfluences: (audioInfluences: Wild3AudioInfluences) => void;
 };
 
 export const Wild3TargetSetupSearcher = ({
   setTargetSetup: setTargetSetupProp,
-  setFeebasCycles: setFeebasCyclesProp,
-  setLeadCycleSpeed: setLeadCycleSpeedProp,
-  setAudioInfluences: setAudioInfluencesProp,
 }: Props) => {
   const [pidPathResults, setPidPathResults] = React.useState<PidPathResult[]>(
     [],
@@ -321,9 +315,6 @@ export const Wild3TargetSetupSearcher = ({
           showLevels={showLevels}
           tidForAceSid={tidForAceSid}
           setTargetSetup={setTargetSetupProp}
-          setFeebasCycles={setFeebasCyclesProp}
-          setAudioInfluences={setAudioInfluencesProp}
-          setLeadCycleSpeed={setLeadCycleSpeedProp}
         />
       )}
     </>

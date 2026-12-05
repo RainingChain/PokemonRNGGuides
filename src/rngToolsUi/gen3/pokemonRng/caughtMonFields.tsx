@@ -29,7 +29,8 @@ type CaughtMonFieldsProps = {
   rareCandy: number;
   setRareCandyCount: (count: number) => void;
   children?: React.ReactNode;
-  collapseAdvancedFields?: boolean;
+  showAdvancedFields?: boolean;
+  setShowAdvancedFields?: (show: boolean) => void;
 };
 
 export const CaughtMonFields = ({
@@ -38,11 +39,9 @@ export const CaughtMonFields = ({
   rareCandy,
   setRareCandyCount,
   children,
-  collapseAdvancedFields = false,
+  showAdvancedFields = true,
+  setShowAdvancedFields,
 }: CaughtMonFieldsProps) => {
-  const [showAdvancedFields, setShowAdvancedFields] = React.useState(
-    !collapseAdvancedFields,
-  );
   const genderOptions = getGenderFilterOptions(species, false).flatMap(
     (option) =>
       option.value == null
@@ -55,29 +54,27 @@ export const CaughtMonFields = ({
       <FormSection title="Caught Pokémon">
         {children}
         <NatureField<FormState> name="nature" />
-        {collapseAdvancedFields && (
+        {(setShowAdvancedFields == null || genderOptions.length > 1) && (
+          <FormRadioField<FormState>
+            name="gender"
+            label="Gender"
+            cellSize="word"
+            options={[{ label: "Any", value: null }, ...genderOptions]}
+          />
+        )}
+        <AbilityFilterField<FormState>
+          name="ability"
+          species={species}
+          permitAny
+          displayHiddenAbility={false}
+          mergeFirstSecondIfSameAbility
+        />
+        {setShowAdvancedFields != null && (
           <SwitchField
             label="Display advanced distinguishing fields"
             value={showAdvancedFields}
             onChange={setShowAdvancedFields}
           />
-        )}
-        {showAdvancedFields && (
-          <>
-            <FormRadioField<FormState>
-              name="gender"
-              label="Gender"
-              cellSize="word"
-              options={[{ label: "Any", value: null }, ...genderOptions]}
-            />
-            <AbilityFilterField<FormState>
-              name="ability"
-              species={species}
-              permitAny
-              displayHiddenAbility={false}
-              mergeFirstSecondIfSameAbility
-            />
-          </>
         )}
       </FormSection>
 

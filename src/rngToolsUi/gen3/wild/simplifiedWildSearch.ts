@@ -25,7 +25,6 @@ import { doesRockSmashSetupRequireWhiteFlute } from "./searchWild3Target";
 import {
   getWild3InitialCycleDistributionForSetup,
   getDefaultWild3AudioInfluences,
-  type Wild3AudioInfluences,
 } from "./wild3AudioInfluences";
 
 export const simplifiedLeads = gen3Leads.filter(
@@ -173,8 +172,6 @@ export const buildSimplifiedSearchOptions = (
 export type SelectedWildSetup = {
   targetSetup: TargetSetup;
   probability: number;
-  audioInfluences: Wild3AudioInfluences;
-  leadCycleSpeed: number;
 };
 
 type Candidate = SelectedWildSetup & { leadOrder: number };
@@ -229,8 +226,6 @@ export const searchSimplifiedWild = async (
     );
     candidates.push({
       probability: cycleData.method_probability,
-      leadCycleSpeed,
-      audioInfluences,
       leadOrder: simplifiedLeads.findIndex(
         (lead) => JSON.stringify(lead) === JSON.stringify(res.lead),
       ),
@@ -240,6 +235,7 @@ export const searchSimplifiedWild = async (
         lead: res.lead,
         feebasState: res.feebas_state,
         feebasVblankCount: null,
+        feebasCycle: null,
         roamerState: res.roamer_state,
         massOutbreakState: res.mass_outbreak_state,
         targetPaintingAdvs: { before: 0, after: res.advance },
