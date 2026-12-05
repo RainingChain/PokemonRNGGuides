@@ -151,17 +151,13 @@ const getInitialValues = (): FormState => {
   };
 };
 
-export const getInitialValuesWithPrefill = (
-  prefill: Wild3CalibratorPrefill | null,
+const getSetupFormValues = (
+  prefill: Omit<TargetSetup, "aceSid" | "cycleOptions" | "feebasCycle">,
+  feebasCycle: number | null,
+  cycleOptions: Wild3CycleOptions,
 ): FormState => {
-  const defaults = { ...getInitialValues(), useAdvancedCycleOptions: true };
-
-  if (prefill == null) {
-    return defaults;
-  }
-
   return {
-    ...defaults,
+    ...getInitialValues(),
     map: prefill.map,
     action: prefill.action,
     feebasState: prefill.feebasState,
@@ -170,18 +166,35 @@ export const getInitialValuesWithPrefill = (
     massOutbreakState: prefill.massOutbreakState,
     leadIdx: gen3Leads.findIndex((lead) => isEqual(lead, prefill.lead)),
     usingPaintingReseeding: prefill.targetPaintingAdvs.before !== 0,
-    targetFrameBeforePainting: prefill.targetPaintingAdvs.before || 1,
+    targetFrameBeforePainting: prefill.targetPaintingAdvs.before,
     targetAdvance: prefill.targetPaintingAdvs.after,
     targetMethod: prefill.targetMethod,
     requiresWhiteFlute: prefill.requiresWhiteFlute,
     safariPokeblock: prefill.safariPokeblock,
-    feebasCycles: prefill.feebasCycles == null ? [] : [prefill.feebasCycles],
+    feebasCycles: feebasCycle == null ? [] : [feebasCycle],
     useAutomaticFeebasVblankCount:
       prefill.feebasState !== "OnFeebasTile" ||
       prefill.feebasVblankCount == null,
-    weather: prefill.audioInfluences.weather,
-    playingSong: prefill.audioInfluences.playing_song,
+    useAdvancedCycleOptions: cycleOptions.useAdvancedCycleOptions,
+    weather: cycleOptions.audioInfluences.weather,
+    playingSong: cycleOptions.audioInfluences.playing_song,
+    leadCycleSpeed: cycleOptions.leadCycleSpeed,
+    cycleTiming: cycleOptions.useMgbaCycleTiming ? "mGBA" : "Retail",
   };
+};
+
+export const getInitialValuesWithPrefill = (
+  prefill: Wild3CalibratorPrefill | null,
+): FormState => {
+  if (prefill == null) {
+    return { ...getInitialValues(), useAdvancedCycleOptions: true };
+  }
+
+  return getSetupFormValues(prefill, prefill.feebasCycles, {
+    ...defaultWild3CycleOptions,
+    useAdvancedCycleOptions: true,
+    audioInfluences: prefill.audioInfluences,
+  });
 };
 
 const convertFormStateValuesToTargetSetup = (
@@ -522,8 +535,10 @@ const Wild3CalibSetupFields = ({
 
 export const Wild3CalibSetupInput = ({
   setTargetSetup,
+  setupPrefill,
 }: {
   setTargetSetup: (targetSetup: TargetSetup | null) => void;
+  setupPrefill?: TargetSetup | null;
 }) => {
   const onSubmit: ToolFormSubmit<FormState> = async (values) => {
     const targetSetup = convertFormStateValuesToTargetSetup(values);
@@ -544,7 +559,15 @@ export const Wild3CalibSetupInput = ({
   return (
     <ToolForm<FormState, never>
       validationSchema={wild3TargetSetupSchema}
-      initialValues={getInitialValues()}
+      initialValues={
+        setupPrefill == null
+          ? getInitialValues()
+          : getSetupFormValues(
+              setupPrefill,
+              setupPrefill.feebasCycle,
+              setupPrefill.cycleOptions,
+            )
+      }
       onSubmit={onSubmit}
       submitTrackerId="wild3_calib_target"
       submitButtonLabel="Calculate Target"

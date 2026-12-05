@@ -271,7 +271,9 @@ export const EmeraldWildPaintingReseeding_WithTargetSetup = () => {
 };
 
 export const Wild3Calib_WithTargetSetupAndBattleVideo = () => {
-  const [, setStep] = useCurrentStep();
+  const [setupPrefill, setSetupPrefill] = React.useState<TargetSetup | null>(
+    null,
+  );
   const [showInstructions] = useAtom(showInstructionsAtom);
   const [targetSetupLock, setTargetSetup] = useTargetSetup();
   const targetSetupHydrate = useHydrate(targetSetupLock);
@@ -287,7 +289,13 @@ export const Wild3Calib_WithTargetSetupAndBattleVideo = () => {
   // To simplify the code, Wild3Calib is not adapted to support battle video info without target setup.
   // The downside is that it forces the user to input twice their battle video advances.
   if (targetSetup == null) {
-    return <Wild3Calib displayInstructions={showInstructions} />;
+    return (
+      <Wild3Calib
+        key="manual"
+        displayInstructions={showInstructions}
+        setupPrefill={setupPrefill}
+      />
+    );
   }
 
   // If painting is required, step 2 (creating battle video) can't be skipped.
@@ -307,7 +315,8 @@ export const Wild3Calib_WithTargetSetupAndBattleVideo = () => {
     consoleType: null,
   };
 
-  const clearAll = () => {
+  const resetSetup = (prefill: TargetSetup | null) => {
+    setSetupPrefill(prefill);
     setTargetSetup(
       hydrationLock({
         targetSetup: null,
@@ -322,10 +331,11 @@ export const Wild3Calib_WithTargetSetupAndBattleVideo = () => {
 
   return (
     <Wild3Calib
+      key="selected"
       targetSetup={targetSetup}
       battleVideoInfo={battleVideoInfoWithFallback}
-      clearAll={clearAll}
-      onEdit={() => setStep(0)}
+      clearAll={() => resetSetup(null)}
+      onEdit={() => resetSetup(targetSetup)}
       displayInstructions={showInstructions}
     />
   );

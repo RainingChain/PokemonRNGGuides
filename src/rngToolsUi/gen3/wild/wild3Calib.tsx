@@ -90,6 +90,7 @@ type Props = AllOrNone<{
   simplified?: boolean;
   summaryTitle?: string;
   onEdit?: () => void;
+  setupPrefill?: TargetSetup | null;
 };
 
 export const Wild3Calib = ({
@@ -100,6 +101,7 @@ export const Wild3Calib = ({
   simplified = false,
   summaryTitle = "Setup info from previous steps",
   onEdit,
+  setupPrefill,
 }: Props) => {
   const [targetSetup, setTargetSetup] = React.useState<TargetSetup | null>(
     targetSetupProp ?? null,
@@ -176,7 +178,10 @@ export const Wild3Calib = ({
   const targetSetupInputForm = () => (
     <>
       {displayInstructions && <Instructions_calib_skip_setup />}
-      <Wild3CalibSetupInput setTargetSetup={handleTargetSetupChange} />
+      <Wild3CalibSetupInput
+        setTargetSetup={handleTargetSetupChange}
+        setupPrefill={setupPrefill}
+      />
     </>
   );
 
