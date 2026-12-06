@@ -52,10 +52,7 @@ import {
   getWild3AudioInfluenceOptions,
   normalizeWild3AudioInfluences,
 } from "./wild3AudioInfluences";
-import {
-  createWild3LikelihoodCalibratorHref,
-  type Wild3LikelihoodCalibratorPrefill,
-} from "./wild3LikelihoodCalibratorLink";
+import { createWild3LikelihoodCalibratorHref } from "./wild3LikelihoodCalibratorLink";
 import { isEqual } from "lodash-es";
 import {
   defaultWild3CycleOptions,
@@ -151,16 +148,18 @@ const getInitialValues = (): FormState => {
   };
 };
 
-const getSetupFormValues = (
-  prefill: Omit<TargetSetup, "aceSid" | "cycleOptions" | "feebasCycle">,
-  feebasCycle: number | null,
-  cycleOptions: Wild3CycleOptions,
-): FormState => {
-  return {
-    ...getInitialValues(),
-    map: prefill.map,
+const getSetupFormValues = (prefill: TargetSetup): FormState => {
+  const defaults = getInitialValues();
+  const { feebasCycle, cycleOptions } = prefill;
+  const values: FormState = {
+    map: emeraldWildGameData.maps.includes(prefill.map)
+      ? prefill.map
+      : defaults.map,
     action: prefill.action,
-    feebasState: prefill.feebasState,
+    feebasState:
+      prefill.feebasState === "OnFeebasTile" && feebasCycle == null
+        ? defaults.feebasState
+        : prefill.feebasState,
     feebasVblankCount: prefill.feebasVblankCount,
     roamerState: prefill.roamerState,
     massOutbreakState: prefill.massOutbreakState,
@@ -181,22 +180,29 @@ const getSetupFormValues = (
     leadCycleSpeed: cycleOptions.leadCycleSpeed,
     cycleTiming: cycleOptions.useMgbaCycleTiming ? "mGBA" : "Retail",
   };
+  const result = wild3TargetSetupSchema.safeParse(values);
+
+  if (result.success) {
+    return result.data;
+  }
+
+  const invalidFields = new Set(result.error.issues.map(({ path }) => path[0]));
+
+  return {
+    ...defaults,
+    ...Object.fromEntries(
+      Object.entries(values).filter(([field]) => !invalidFields.has(field)),
+    ),
+  };
 };
 
 export const getInitialValuesWithPrefill = (
-  prefill: Wild3LikelihoodCalibratorPrefill | null,
+  prefill: TargetSetup | null,
 ): FormState => {
-  if (prefill == null) {
-    return { ...getInitialValues(), useAdvancedCycleOptions: true };
-  }
-
-  return getSetupFormValues(prefill, prefill.feebasCycles, {
-    ...defaultWild3CycleOptions,
+  return {
+    ...(prefill == null ? getInitialValues() : getSetupFormValues(prefill)),
     useAdvancedCycleOptions: true,
-    audioInfluences: prefill.audioInfluences,
-    leadCycleSpeed:
-      prefill.leadCycleSpeed ?? defaultWild3CycleOptions.leadCycleSpeed,
-  });
+  };
 };
 
 const convertFormStateValuesToTargetSetup = (
@@ -557,11 +563,7 @@ export const Wild3CalibSetupInput = ({
       initialValues={
         setupPrefill == null
           ? getInitialValues()
-          : getSetupFormValues(
-              setupPrefill,
-              setupPrefill.feebasCycle,
-              setupPrefill.cycleOptions,
-            )
+          : getSetupFormValues(setupPrefill)
       }
       onSubmit={onSubmit}
       submitTrackerId="wild3_calib_target"

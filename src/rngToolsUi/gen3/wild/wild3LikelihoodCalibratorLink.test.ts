@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import type { TargetSetup } from "./wild3TargetSetupInput";
+import {
+  getInitialValuesWithPrefill,
+  type TargetSetup,
+} from "./wild3TargetSetupInput";
 import { defaultWild3CycleOptions } from "./wild3CycleOptions";
 import {
   createWild3LikelihoodCalibratorHref,
@@ -27,59 +30,14 @@ const targetSetup: TargetSetup = {
   },
 };
 
-test("calibrator link preserves selected setup without ACE SID", () => {
+test("calibrator link preserves the selected setup", () => {
   const href = createWild3LikelihoodCalibratorHref(targetSetup);
   const search = new URL(href, "https://pokemonrng.com").search;
 
-  expect(parseWild3LikelihoodCalibratorPrefill(search)).toEqual({
-    map: "MAP_ROUTE101",
-    action: "SweetScentLand",
-    feebasState: "NotInMap",
-    feebasVblankCount: null,
-    roamerState: "Inactive",
-    massOutbreakState: "Inactive",
-    lead: { Synchronize: "Adamant" },
-    targetPaintingAdvs: { before: 0, after: 1234 },
-    targetMethod: "Wild2",
-    requiresWhiteFlute: false,
-    safariPokeblock: null,
-    feebasCycles: null,
-    audioInfluences: { weather: "Rain", playing_song: "BikeSong" },
-    leadCycleSpeed: 603,
-  });
-});
-
-test("calibrator link preserves the selected Feebas cycle", () => {
-  const feebasSetup: TargetSetup = {
-    ...targetSetup,
-    map: "MAP_ROUTE119",
-    feebasState: "OnFeebasTile",
-    feebasCycle: 651714,
-  };
-  const href = createWild3LikelihoodCalibratorHref(feebasSetup);
-  const search = new URL(href, "https://pokemonrng.com").search;
-
-  expect(parseWild3LikelihoodCalibratorPrefill(search)).toEqual({
-    map: "MAP_ROUTE119",
-    action: "SweetScentLand",
-    feebasState: "OnFeebasTile",
-    feebasVblankCount: null,
-    roamerState: "Inactive",
-    massOutbreakState: "Inactive",
-    lead: { Synchronize: "Adamant" },
-    targetPaintingAdvs: { before: 0, after: 1234 },
-    targetMethod: "Wild2",
-    requiresWhiteFlute: false,
-    safariPokeblock: null,
-    feebasCycles: 651714,
-    audioInfluences: { weather: "Rain", playing_song: "BikeSong" },
-    leadCycleSpeed: 603,
-  });
+  expect(parseWild3LikelihoodCalibratorPrefill(search)).toEqual(targetSetup);
 });
 
 test("invalid or incomplete setup links use the blank form", () => {
-  const validHref = createWild3LikelihoodCalibratorHref(targetSetup);
-  const validSearch = new URL(validHref, "https://pokemonrng.com").search;
   const incompleteSetup = { map: "MAP_ROUTE101" };
 
   expect(
@@ -87,7 +45,42 @@ test("invalid or incomplete setup links use the blank form", () => {
       "",
       "?setup=%7B",
       `?setup=${encodeURIComponent(JSON.stringify(incompleteSetup))}`,
-      validSearch.replace("MAP_ROUTE101", "MAP_UNKNOWN"),
     ].map(parseWild3LikelihoodCalibratorPrefill),
-  ).toEqual([null, null, null, null]);
+  ).toEqual([null, null, null]);
+});
+
+test("prefill defaults invalid form fields and keeps valid ones", () => {
+  const href = createWild3LikelihoodCalibratorHref({
+    ...targetSetup,
+    map: "MAP_UNKNOWN",
+    lead: "Vanilla",
+    targetMethod: "Wild3",
+  });
+  const search = new URL(href, "https://pokemonrng.com").search;
+  const prefill = parseWild3LikelihoodCalibratorPrefill(search);
+
+  const values = getInitialValuesWithPrefill(prefill);
+
+  expect(values).toEqual({
+    map: "MAP_ROUTE101",
+    action: "SweetScentLand",
+    feebasState: "NotInMap",
+    feebasVblankCount: null,
+    roamerState: "Inactive",
+    massOutbreakState: "Inactive",
+    leadIdx: 0,
+    usingPaintingReseeding: false,
+    targetMethod: "Wild1",
+    targetFrameBeforePainting: 1,
+    targetAdvance: 1234,
+    requiresWhiteFlute: false,
+    safariPokeblock: null,
+    feebasCycles: [],
+    useAutomaticFeebasVblankCount: true,
+    useAdvancedCycleOptions: true,
+    weather: "Rain",
+    playingSong: "BikeSong",
+    leadCycleSpeed: 603,
+    cycleTiming: "Retail",
+  });
 });
