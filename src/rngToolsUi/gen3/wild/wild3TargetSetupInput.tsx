@@ -88,7 +88,7 @@ export const wild3TargetSetupSchema = z
     safariPokeblock: pokeblockSchema,
     feebasCycles: z.array(z.number().int().min(0).max(0xffffffff)),
     feebasVblankCount: z.number().int().min(0).max(5).nullable(),
-    useAutomaticFeebasVblankCount: z.boolean(),
+    considerMostProbableFeebasVblankCount: z.boolean(),
     useAdvancedCycleOptions: z.boolean(),
     weather: z.enum(["Sunny", "Rain", "Thunderstorm"]),
     playingSong: z.enum(["MapSong", "BikeSong", "SurfSong"]),
@@ -139,7 +139,7 @@ const getInitialValues = (): FormState => {
     safariPokeblock: null,
     feebasCycles: [],
     feebasVblankCount: 0,
-    useAutomaticFeebasVblankCount: true,
+    considerMostProbableFeebasVblankCount: true,
     useAdvancedCycleOptions: false,
     weather: "Sunny",
     playingSong: "MapSong",
@@ -171,7 +171,7 @@ const getSetupFormValues = (prefill: TargetSetup): FormState => {
     requiresWhiteFlute: prefill.requiresWhiteFlute,
     safariPokeblock: prefill.safariPokeblock,
     feebasCycles: feebasCycle == null ? [] : [feebasCycle],
-    useAutomaticFeebasVblankCount:
+    considerMostProbableFeebasVblankCount:
       prefill.feebasState !== "OnFeebasTile" ||
       prefill.feebasVblankCount == null,
     useAdvancedCycleOptions: cycleOptions.useAdvancedCycleOptions,
@@ -219,7 +219,7 @@ const convertFormStateValuesToTargetSetup = (
   const feebasVblankCount =
     values.feebasState !== "OnFeebasTile"
       ? null
-      : values.useAutomaticFeebasVblankCount && feebasCycle != null
+      : values.considerMostProbableFeebasVblankCount && feebasCycle != null
         ? getMostProbableFeebasVblankCount(feebasCycle, audioInfluences.weather)
         : values.feebasVblankCount;
 

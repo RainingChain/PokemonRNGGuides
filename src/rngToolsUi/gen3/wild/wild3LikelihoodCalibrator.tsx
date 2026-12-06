@@ -107,12 +107,10 @@ const MethodDistributionTable = ({
 
     if (initial_cycle_distr == null) {
       setDistribution(null);
-
       return;
     }
 
     const { max } = initial_cycle_distr;
-    let isCurrent = true;
 
     setupToDistributions(
       targetSetup,
@@ -125,15 +123,7 @@ const MethodDistributionTable = ({
       },
       audioInfluences,
       useMgbaCycleTiming,
-    ).then((result) => {
-      if (isCurrent) {
-        setDistribution(result);
-      }
-    });
-
-    return () => {
-      isCurrent = false;
-    };
+    ).then(setDistribution);
   }, [targetSetup]);
 
   if (distribution == null || distribution.hasError) {
@@ -182,9 +172,9 @@ const TargetSetupPreview = () => {
 
 export const Wild3LikelihoodCalibrator = () => {
   const [prefill] = React.useState(() =>
-    parseWild3LikelihoodCalibratorPrefill(
-      typeof window === "undefined" ? "" : window.location.search,
-    ),
+    typeof window === "undefined"
+      ? null
+      : parseWild3LikelihoodCalibratorPrefill(window.location.search),
   );
 
   return (

@@ -76,7 +76,7 @@ test("prefill defaults invalid form fields and keeps valid ones", () => {
     requiresWhiteFlute: false,
     safariPokeblock: null,
     feebasCycles: [],
-    useAutomaticFeebasVblankCount: true,
+    considerMostProbableFeebasVblankCount: true,
     useAdvancedCycleOptions: true,
     weather: "Rain",
     playingSong: "BikeSong",
