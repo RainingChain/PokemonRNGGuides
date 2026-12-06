@@ -53,9 +53,9 @@ import {
   normalizeWild3AudioInfluences,
 } from "./wild3AudioInfluences";
 import {
-  createWild3CalibratorHref,
-  type Wild3CalibratorPrefill,
-} from "./wild3CalibratorLink";
+  createWild3LikelihoodCalibratorHref,
+  type Wild3LikelihoodCalibratorPrefill,
+} from "./wild3LikelihoodCalibratorLink";
 import { isEqual } from "lodash-es";
 import {
   defaultWild3CycleOptions,
@@ -184,7 +184,7 @@ const getSetupFormValues = (
 };
 
 export const getInitialValuesWithPrefill = (
-  prefill: Wild3CalibratorPrefill | null,
+  prefill: Wild3LikelihoodCalibratorPrefill | null,
 ): FormState => {
   if (prefill == null) {
     return { ...getInitialValues(), useAdvancedCycleOptions: true };
@@ -506,7 +506,7 @@ const Wild3CalibSetupLink = () => {
   return targetSetup == null ? null : (
     <Button
       trackerId="wild3_open_likelihood_calibrator"
-      href={createWild3CalibratorHref(targetSetup)}
+      href={createWild3LikelihoodCalibratorHref(targetSetup)}
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -546,14 +546,7 @@ export const Wild3CalibSetupInput = ({
     const targetSetup = convertFormStateValuesToTargetSetup(values);
     const { content } = await calculateTargetSetupResult({
       targetSetup,
-      leadCycleSpeed: targetSetup.cycleOptions.useAdvancedCycleOptions
-        ? targetSetup.cycleOptions.leadCycleSpeed
-        : null,
-      audioInfluences: targetSetup.cycleOptions.audioInfluences,
-      feebasCycles: targetSetup.feebasCycle,
       showProbabilityInfo: false,
-      useCommonRange: !targetSetup.cycleOptions.useAdvancedCycleOptions,
-      useMgbaCycleTiming: targetSetup.cycleOptions.useMgbaCycleTiming,
     });
     setTargetSetup(content == null ? null : targetSetup);
   };

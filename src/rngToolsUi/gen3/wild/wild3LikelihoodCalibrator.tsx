@@ -19,7 +19,7 @@ import {
   Wild3TargetSetupInputFields,
   wild3TargetSetupSchema,
 } from "./wild3TargetSetupInput";
-import { parseWild3CalibratorPrefill } from "./wild3CalibratorLink";
+import { parseWild3LikelihoodCalibratorPrefill } from "./wild3LikelihoodCalibratorLink";
 import { Wild3CycleAtMoments } from "./wild3CycleAtMoments";
 import { getWild3InitialCycleDistributionForSetup } from "./wild3AudioInfluences";
 import {
@@ -182,7 +182,7 @@ const TargetSetupPreview = () => {
 
 export const Wild3LikelihoodCalibrator = () => {
   const [prefill] = React.useState(() =>
-    parseWild3CalibratorPrefill(
+    parseWild3LikelihoodCalibratorPrefill(
       typeof window === "undefined" ? "" : window.location.search,
     ),
   );

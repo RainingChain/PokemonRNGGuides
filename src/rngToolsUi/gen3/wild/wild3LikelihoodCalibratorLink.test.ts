@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 import type { TargetSetup } from "./wild3TargetSetupInput";
 import { defaultWild3CycleOptions } from "./wild3CycleOptions";
 import {
-  createWild3CalibratorHref,
-  parseWild3CalibratorPrefill,
-} from "./wild3CalibratorLink";
+  createWild3LikelihoodCalibratorHref,
+  parseWild3LikelihoodCalibratorPrefill,
+} from "./wild3LikelihoodCalibratorLink";
 
 const targetSetup: TargetSetup = {
   map: "MAP_ROUTE101",
@@ -28,10 +28,10 @@ const targetSetup: TargetSetup = {
 };
 
 test("calibrator link preserves selected setup without ACE SID", () => {
-  const href = createWild3CalibratorHref(targetSetup);
+  const href = createWild3LikelihoodCalibratorHref(targetSetup);
   const search = new URL(href, "https://pokemonrng.com").search;
 
-  expect(parseWild3CalibratorPrefill(search)).toEqual({
+  expect(parseWild3LikelihoodCalibratorPrefill(search)).toEqual({
     map: "MAP_ROUTE101",
     action: "SweetScentLand",
     feebasState: "NotInMap",
@@ -56,10 +56,10 @@ test("calibrator link preserves the selected Feebas cycle", () => {
     feebasState: "OnFeebasTile",
     feebasCycle: 651714,
   };
-  const href = createWild3CalibratorHref(feebasSetup);
+  const href = createWild3LikelihoodCalibratorHref(feebasSetup);
   const search = new URL(href, "https://pokemonrng.com").search;
 
-  expect(parseWild3CalibratorPrefill(search)).toEqual({
+  expect(parseWild3LikelihoodCalibratorPrefill(search)).toEqual({
     map: "MAP_ROUTE119",
     action: "SweetScentLand",
     feebasState: "OnFeebasTile",
@@ -78,7 +78,7 @@ test("calibrator link preserves the selected Feebas cycle", () => {
 });
 
 test("invalid or incomplete setup links use the blank form", () => {
-  const validHref = createWild3CalibratorHref(targetSetup);
+  const validHref = createWild3LikelihoodCalibratorHref(targetSetup);
   const validSearch = new URL(validHref, "https://pokemonrng.com").search;
   const incompleteSetup = { map: "MAP_ROUTE101" };
 
@@ -88,6 +88,6 @@ test("invalid or incomplete setup links use the blank form", () => {
       "?setup=%7B",
       `?setup=${encodeURIComponent(JSON.stringify(incompleteSetup))}`,
       validSearch.replace("MAP_ROUTE101", "MAP_UNKNOWN"),
-    ].map(parseWild3CalibratorPrefill),
+    ].map(parseWild3LikelihoodCalibratorPrefill),
   ).toEqual([null, null, null, null]);
 });

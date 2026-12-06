@@ -25,7 +25,6 @@ import { Flex, Icon, PokemonName, Typography } from "~/components";
 import {
   getWild3InitialCycleDistributionForSetup,
   normalizeWild3AudioInfluences,
-  type Wild3AudioInfluences,
 } from "./wild3AudioInfluences";
 
 const COMMON_LEAD_CYCLE_SPEEDS = [608, 868] as const;
@@ -35,7 +34,6 @@ const getProbabilityInfo = async (
   lead_cycle_speed: number,
   distribution: Wild3InitialCycleDistribution,
   useCommonRange: boolean,
-  showZeroLikelihoodWarning: boolean,
 ) => {
   const cycleRange = res.cycle_range;
   if (cycleRange == null) {
@@ -64,7 +62,7 @@ const getProbabilityInfo = async (
   return (
     <Flex mt={10} vertical>
       <div>
-        {showZeroLikelihoodWarning && likelihood === "0%" && (
+        {likelihood === "0%" && (
           <Typography.Text type="warning">
             <Icon
               name="WarningOutline"
@@ -112,22 +110,10 @@ export const getAbilityDisplayStrFromAbType = async (
 
 export const calculateTargetSetupResult = async ({
   targetSetup,
-  leadCycleSpeed,
-  audioInfluences,
-  feebasCycles,
   showProbabilityInfo = true,
-  useCommonRange = false,
-  useMgbaCycleTiming = false,
-  showZeroLikelihoodWarning = false,
 }: {
   targetSetup: TargetSetup;
-  leadCycleSpeed: number | null;
-  audioInfluences: Wild3AudioInfluences;
-  feebasCycles: number | null;
   showProbabilityInfo?: boolean;
-  useCommonRange?: boolean;
-  useMgbaCycleTiming?: boolean;
-  showZeroLikelihoodWarning?: boolean;
 }) => {
   const map_data = emeraldWildGameData.maps_data.find(
     (map) => map.map_id === targetSetup.map,
@@ -137,6 +123,13 @@ export const calculateTargetSetupResult = async ({
     return { content: null, hasEncounter: false };
   }
 
+  const { cycleOptions, feebasCycle } = targetSetup;
+  const { audioInfluences, useAdvancedCycleOptions, useMgbaCycleTiming } =
+    cycleOptions;
+  const leadCycleSpeed = useAdvancedCycleOptions
+    ? cycleOptions.leadCycleSpeed
+    : null;
+  const useCommonRange = !useAdvancedCycleOptions;
   const validatedAudioInfluences = normalizeWild3AudioInfluences(
     targetSetup.map,
     targetSetup.action,
@@ -147,7 +140,7 @@ export const calculateTargetSetupResult = async ({
       map: targetSetup.map,
       action: targetSetup.action,
       ...validatedAudioInfluences,
-      feebasCycles,
+      feebasCycles: feebasCycle,
       feebasVblankCount: targetSetup.feebasVblankCount,
     });
 
@@ -259,7 +252,6 @@ export const calculateTargetSetupResult = async ({
           (targetSetup.lead === "Egg" ? 0 : AVERAGE_LEAD_CYCLE_SPEED),
         initial_cycle_distr,
         useCommonRange,
-        showZeroLikelihoodWarning,
       )
     : null;
   const abilityStr = await getAbilityDisplayStr(species, res.pid);

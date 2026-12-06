@@ -42,7 +42,7 @@ import {
   formatPlayingSong,
   getWild3AudioInfluenceOptions,
 } from "./wild3AudioInfluences";
-import { createWild3CalibratorHref } from "./wild3CalibratorLink";
+import { createWild3LikelihoodCalibratorHref } from "./wild3LikelihoodCalibratorLink";
 
 const FISHING_CALIB_OFFSET: CalibOffset = {
   offset: 4,
@@ -134,15 +134,7 @@ export const Wild3Calib = ({
 
     calculateTargetSetupResult({
       targetSetup,
-      leadCycleSpeed: targetSetup.cycleOptions.useAdvancedCycleOptions
-        ? targetSetup.cycleOptions.leadCycleSpeed
-        : null,
-      audioInfluences: targetSetup.cycleOptions.audioInfluences,
-      feebasCycles: targetSetup.feebasCycle,
       showProbabilityInfo: !simplified,
-      useCommonRange: !targetSetup.cycleOptions.useAdvancedCycleOptions,
-      useMgbaCycleTiming: targetSetup.cycleOptions.useMgbaCycleTiming,
-      showZeroLikelihoodWarning: true,
     }).then(({ content, hasEncounter }) => {
       setTargetSetupResult(content);
       setTargetSetupHasEncounter(hasEncounter);
@@ -430,7 +422,7 @@ export const Wild3Calib = ({
                   <Instructions_calib_wrong_method />
                   {targetSetup.lead !== "Egg" && (
                     <a
-                      href={createWild3CalibratorHref(targetSetup)}
+                      href={createWild3LikelihoodCalibratorHref(targetSetup)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

@@ -13,7 +13,7 @@ import { wild3AudioInfluencesSchema } from "./wild3AudioInfluences";
 import type { TargetSetup } from "./wild3TargetSetupInput";
 import { getWild3EmeraldGameData } from "./data/wild3GameData";
 
-const calibratorPrefillSchema = z
+const likelihoodCalibratorPrefillSchema = z
   .object({
     map: z
       .string()
@@ -42,11 +42,15 @@ const calibratorPrefillSchema = z
       feebasState !== "OnFeebasTile" || feebasCycles != null,
   );
 
-export type Wild3CalibratorPrefill = z.infer<typeof calibratorPrefillSchema>;
+export type Wild3LikelihoodCalibratorPrefill = z.infer<
+  typeof likelihoodCalibratorPrefillSchema
+>;
 
-export const createWild3CalibratorHref = (targetSetup: TargetSetup): string => {
+export const createWild3LikelihoodCalibratorHref = (
+  targetSetup: TargetSetup,
+): string => {
   const href = "/emerald-wild-method-likelihood-calculator/";
-  const prefill = calibratorPrefillSchema.safeParse({
+  const prefill = likelihoodCalibratorPrefillSchema.safeParse({
     ...targetSetup,
     feebasCycles: targetSetup.feebasCycle,
     audioInfluences: targetSetup.cycleOptions.audioInfluences,
@@ -62,16 +66,18 @@ export const createWild3CalibratorHref = (targetSetup: TargetSetup): string => {
   return `${href}?${params}`;
 };
 
-export const parseWild3CalibratorPrefill = (
+export const parseWild3LikelihoodCalibratorPrefill = (
   search: string,
-): Wild3CalibratorPrefill | null => {
+): Wild3LikelihoodCalibratorPrefill | null => {
   const encoded = new URLSearchParams(search).get("setup");
   if (encoded == null) {
     return null;
   }
 
   try {
-    const result = calibratorPrefillSchema.safeParse(JSON.parse(encoded));
+    const result = likelihoodCalibratorPrefillSchema.safeParse(
+      JSON.parse(encoded),
+    );
 
     return result.success ? result.data : null;
   } catch {
