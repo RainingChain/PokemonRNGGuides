@@ -15,8 +15,9 @@ export const wild3CycleOptionsSchema = z.object({
 export type Wild3CycleOptions = z.infer<typeof wild3CycleOptionsSchema>;
 
 export const defaultWild3CycleOptions: Wild3CycleOptions = {
+  // When useAdvancedCycleOptions is false, the player uses a common lead cycle speed (a range of speed) instead of leadCycleSpeed.
   useAdvancedCycleOptions: false,
-  audioInfluences: defaultAudioInfluences,
   leadCycleSpeed: AVERAGE_LEAD_CYCLE_SPEED,
+  audioInfluences: defaultAudioInfluences,
   useMgbaCycleTiming: false,
 };
